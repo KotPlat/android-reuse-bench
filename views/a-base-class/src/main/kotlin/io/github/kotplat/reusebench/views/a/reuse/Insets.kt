@@ -1,4 +1,4 @@
-package io.github.kotplat.reusebench.views.a.core
+package io.github.kotplat.reusebench.views.a.reuse
 
 import android.view.View
 import androidx.core.view.ViewCompat

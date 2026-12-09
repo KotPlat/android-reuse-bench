@@ -1,4 +1,4 @@
-package io.github.kotplat.reusebench.views.a.core
+package io.github.kotplat.reusebench.views.a.reuse
 
 import android.os.Bundle
 import android.view.LayoutInflater

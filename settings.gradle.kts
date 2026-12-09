@@ -12,3 +12,6 @@ include(":core")
 // approaches, so the app modules differ only in how screens reuse behaviour.
 include(":views:common")
 include(":views:a-base-class")
+include(":views:b-extensions")
+include(":views:c-composition")
+include(":views:d-mixins")

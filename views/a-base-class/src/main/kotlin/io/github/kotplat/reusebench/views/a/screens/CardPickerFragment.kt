@@ -3,7 +3,7 @@ package io.github.kotplat.reusebench.views.a.screens
 import android.os.Bundle
 import androidx.fragment.app.activityViewModels
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.kotplat.reusebench.views.a.core.CoreFragment
+import io.github.kotplat.reusebench.views.a.reuse.CoreFragment
 import io.github.kotplat.reusebench.views.common.CardAdapter
 import io.github.kotplat.reusebench.views.common.TransferViewModel
 import io.github.kotplat.reusebench.views.common.databinding.FragmentCardPickerBinding

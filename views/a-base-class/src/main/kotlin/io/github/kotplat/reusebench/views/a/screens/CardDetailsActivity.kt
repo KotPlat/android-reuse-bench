@@ -5,7 +5,7 @@ import android.view.View
 import androidx.activity.viewModels
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.kotplat.reusebench.core.formatMoney
-import io.github.kotplat.reusebench.views.a.core.CoreActivity
+import io.github.kotplat.reusebench.views.a.reuse.CoreActivity
 import io.github.kotplat.reusebench.views.common.CardDetailsViewModel
 import io.github.kotplat.reusebench.views.common.databinding.ActivityCardDetailsBinding
 

@@ -2,7 +2,7 @@ package io.github.kotplat.reusebench.views.a.screens
 
 import android.os.Bundle
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.kotplat.reusebench.views.a.core.CoreActivity
+import io.github.kotplat.reusebench.views.a.reuse.CoreActivity
 import io.github.kotplat.reusebench.views.common.databinding.ActivitySettingsBinding
 
 /** No ViewModel, no loading, no analytics: the screen that does not fit. */

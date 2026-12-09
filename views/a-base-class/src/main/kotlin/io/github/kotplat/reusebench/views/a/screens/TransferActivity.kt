@@ -8,7 +8,7 @@ import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.kotplat.reusebench.core.TransferError
 import io.github.kotplat.reusebench.core.formatMoney
-import io.github.kotplat.reusebench.views.a.core.CoreActivity
+import io.github.kotplat.reusebench.views.a.reuse.CoreActivity
 import io.github.kotplat.reusebench.views.common.R
 import io.github.kotplat.reusebench.views.common.TransferEvent
 import io.github.kotplat.reusebench.views.common.TransferViewModel

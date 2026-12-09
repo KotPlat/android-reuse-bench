@@ -4,7 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.kotplat.reusebench.views.a.core.CoreActivity
+import io.github.kotplat.reusebench.views.a.reuse.CoreActivity
 import io.github.kotplat.reusebench.views.common.databinding.ActivitySettingsBinding
 
 /** Launcher. Shows the system splash, then goes to Home. Has no UI of its own. */
