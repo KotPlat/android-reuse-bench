@@ -1,0 +1,202 @@
+# Android Reuse Bench: Spec
+
+How to share screen behaviour in Android: base classes, extension functions,
+composition or interface mixins? This project answers it by building the same
+app once per approach and measuring them the same way. In two worlds: View-based
+(Activities and Fragments) and Jetpack Compose.
+
+This spec is written and frozen **before any implementation code**. If it
+changes later, the change and the reason go in the changelog at the bottom.
+
+---
+
+## 1. Questions
+
+1. How much code does each approach need per screen, and in total?
+2. How much does each approach cost to change when requirements change?
+3. Which mistakes does each approach catch at compile time, at runtime, or never?
+4. Does each approach work with the tools real apps use (Hilt, Fragments,
+   edge-to-edge, splash screen), and what workarounds does it need?
+5. How easy is the shared logic to test?
+6. Does the approach change build time, app size or startup time?
+7. In Compose, which of these ideas still make sense, and what do teams
+   actually use instead of a base Activity?
+
+## 2. Approaches
+
+Each one is written the way its own fans would write it. No straw men.
+
+### View-based track
+
+| Id | Approach | What it means here |
+|----|----------|--------------------|
+| A | Template Method base class | `abstract class CoreActivity<VB>` / `CoreFragment<VB>` with fixed steps, abstract steps and hooks |
+| B | Extension functions | Top-level and `reified` extension helpers, no base class beyond `AppCompatActivity` |
+| C | Composition | `DefaultLifecycleObserver`s, property delegates (`by viewBinding(...)`), interface delegation with `by` |
+| D | Interface mixins | Interfaces with default methods that screens implement (e.g. `HasLoading`, `ShowsErrors`) |
+
+### Compose track
+
+The same four ideas, translated to how they show up in Compose:
+
+| Id | Approach | What it means here |
+|----|----------|--------------------|
+| A | Templates | A base `ViewModel<State, Event>` plus a template screen composable (`AppScreen(state, onEvent) { ... }`) that fixes the scaffold, loading and error layout |
+| B | Extensions | `Modifier` extensions, `Flow` / `StateFlow` extensions, small top-level composables; no base ViewModel |
+| C | Composition | Slot APIs, plain state-holder classes, `CompositionLocal` for cross-cutting things (analytics), delegated ViewModel helpers |
+| D | Interface mixins | ViewModels that implement interfaces with default methods (e.g. `EmitsEvents`, `HasLoadingState`) |
+
+The Compose track also documents, with sources, the patterns real open-source
+Compose apps use (for example Now in Android, and other well-known sample and
+production apps). That is research, not opinion: each claim links to code.
+
+## 3. The app
+
+A small wallet-style app, chosen because it has the same needs on every screen
+and a few awkward ones. Data is fake and in memory; there is no network.
+
+| # | Screen | Needs |
+|---|--------|-------|
+| 1 | Splash / launcher | Splash screen API (`installSplashScreen()` before `super.onCreate`), routes to Home |
+| 2 | Home (list of cards) | State collection, loading, error, list, Hilt-injected ViewModel |
+| 3 | Card details | Arguments from the previous screen, state, loading, error, analytics event on open |
+| 4 | Transfer | Form input, validation, one-off events (a "sent" message shown **once**, not again after rotation), analytics |
+| 5 | Settings | No ViewModel, no loading: a screen that does **not** fit the common pattern |
+| 6 | Card picker (Fragment in the View track, a dialog/sheet route in Compose) | Fragment view lifecycle: binding must be cleared in `onDestroyView` |
+
+Every screen uses edge-to-edge (`enableEdgeToEdge()`).
+
+Shared behaviour to reuse across screens:
+
+- View binding setup (View track only)
+- Collecting a `Flow` with the lifecycle (`repeatOnLifecycle` / `collectAsStateWithLifecycle`)
+- Showing loading
+- Showing errors in one consistent way, with one screen that overrides it
+- One-off events that survive rotation without repeating
+- Analytics "screen opened" on **some** screens only
+
+## 4. Fixed setup
+
+- One Gradle project, one module per approach per track:
+  `:views:a-base-class`, `:views:b-extensions`, `:views:c-composition`,
+  `:views:d-mixins`, `:compose:a-templates`, ... plus `:shared` for the fake
+  data, domain types and the ViewModel logic that does not depend on the
+  approach.
+- Same versions everywhere: Kotlin, AGP, Hilt, AndroidX and Compose BOM are
+  pinned in one version catalog. The exact versions used are recorded in
+  `RESULTS.md` on the day of measuring.
+- Same lint, formatting and `minSdk`/`targetSdk` everywhere.
+- The shared `:shared` module holds everything that is not under test, so the
+  modules only differ in how screens reuse behaviour.
+
+## 5. Metrics
+
+Each metric says how it is measured, so anyone can rerun it.
+
+### M1. Boilerplate
+
+- Lines of code per screen, and in the shared reuse code, per module.
+- Tool: `cloc`, counting Kotlin only, comments and blank lines excluded.
+- Reported as: per-screen median and total.
+
+### M2. Cost of change
+
+Four scripted change requests, applied to every module, each as its own commit:
+
+1. **New screen:** add a "Receipts" screen with state, loading and error.
+2. **Partial feature:** add analytics "screen opened" to 3 more screens.
+3. **One-off override:** Card details shows errors as a full-screen state
+   instead of the default.
+4. **New step everywhere:** every screen must log "screen ready" after its
+   first state arrives.
+
+- Measured: files touched, lines added and removed (`git diff --stat`).
+- Also recorded: did any screen need to change that the request didn't
+  mention? (ripple effect)
+
+### M3. Safety ("forgetful developer")
+
+For each module, remove one required step at a time and record what catches it:
+
+| Mutation | Possible results |
+|----------|------------------|
+| Forget to set up the binding / content | compile error / crash / wrong UI / nothing |
+| Forget to collect state | ... |
+| Forget the lifecycle-safe collection (collect in plain `lifecycleScope`) | ... |
+| Forget to clear the Fragment binding | ... (leak detected by LeakCanary in a test) |
+| Show a one-off event from state (shows again after rotation) | ... |
+| Call steps in the wrong order (e.g. splash after `super.onCreate`) | ... |
+
+- Result per cell: **compile error**, **lint warning**, **test failure**,
+  **crash at runtime**, or **silent bug**.
+- A UI test checks for each silent bug, so "silent" is proven, not assumed.
+
+### M4. Compatibility
+
+For Hilt (`@AndroidEntryPoint`), Fragments, edge-to-edge, splash screen and
+(View track) a screen that hosts Compose content:
+
+- Does it build and run without changes?
+- If not: what workaround was needed, and how many lines?
+- Claims about tools (for example "Hilt's generated class overrides
+  `onCreate`") are checked against the generated code and quoted, not assumed.
+
+### M5. Testability
+
+- Can the shared reuse logic be tested as a plain JVM unit test?
+- Or does it need Robolectric, or an instrumented test on a device?
+- Measured: test type needed, and test run time.
+
+### M6. Build cost
+
+- Clean build time and incremental build time after:
+  (a) changing one screen, (b) changing the shared reuse code.
+- Number of recompiled Kotlin classes for (b).
+- Tool: Gradle Profiler, 10 measured runs after 3 warm-ups, reporting median
+  and spread. Build cache off for the clean build.
+
+### M7. Runtime
+
+- Cold startup time to the Home screen: Macrobenchmark, `StartupMode.COLD`,
+  at least 10 iterations, one physical device named in `RESULTS.md`.
+- Release APK size and dex method count: APK Analyzer, R8 on.
+- Compose only: Compose compiler stability reports, to see whether an approach
+  makes state classes unstable.
+- A tie is a valid result and is reported as one.
+
+## 6. Bias rules
+
+1. **Predictions first.** Before building, write what you expect for every
+   metric in `PREDICTIONS.md` and commit it. The article shows where the data
+   disagreed with you.
+2. **Best version of each approach.** Each module follows the idioms of its
+   approach. Before measuring, each module gets a review asking only: "Would a
+   fan of this approach write it this way?"
+3. **No tuning after measuring.** If a module changes after its numbers are
+   recorded, all modules are measured again.
+4. **Same author, said openly.** One person writes all versions; the article
+   says so, and the repo invites pull requests that improve any version.
+5. **Report everything.** Every metric goes in `RESULTS.md`, including the ones
+   where nothing differs or the numbers favour no one.
+6. **No overall winner score.** The conclusion is "which approach fits which
+   situation", taken from the table, not a single ranking.
+
+## 7. Deliverables
+
+- `SPEC.md` (this file, frozen before code)
+- `PREDICTIONS.md` (committed before code)
+- Modules per approach, both tracks
+- `scripts/`: commands to rerun every metric
+- `RESULTS.md`: raw numbers, versions, device
+- The article: setup and rules, one section per metric, then "what to use when"
+
+## 8. Out of scope
+
+- Network, persistence, real payments.
+- Multiplatform (KMP / Compose Multiplatform).
+- Navigation library comparisons (one navigation setup is used for all modules
+  in each track).
+
+## Changelog
+
+- 2026-12-09: first draft.
