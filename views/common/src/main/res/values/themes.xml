@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.Bench" parent="Theme.Material3.DayNight.NoActionBar" />
+
+    <style name="Theme.Bench.Splash" parent="Theme.SplashScreen">
+        <item name="postSplashScreenTheme">@style/Theme.Bench</item>
+    </style>
+</resources>

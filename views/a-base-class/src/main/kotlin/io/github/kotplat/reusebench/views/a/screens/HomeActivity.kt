@@ -1,0 +1,50 @@
+package io.github.kotplat.reusebench.views.a.screens
+
+import android.content.Intent
+import android.os.Bundle
+import android.view.View
+import androidx.activity.viewModels
+import androidx.core.view.isVisible
+import dagger.hilt.android.AndroidEntryPoint
+import io.github.kotplat.reusebench.views.a.core.CoreActivity
+import io.github.kotplat.reusebench.views.common.CardAdapter
+import io.github.kotplat.reusebench.views.common.CardDetailsViewModel
+import io.github.kotplat.reusebench.views.common.HomeViewModel
+import io.github.kotplat.reusebench.views.common.databinding.ActivityHomeBinding
+
+@AndroidEntryPoint
+class HomeActivity : CoreActivity<ActivityHomeBinding>(ActivityHomeBinding::inflate) {
+
+    private val viewModel: HomeViewModel by viewModels()
+
+    private val adapter = CardAdapter { card ->
+        startActivity(
+            Intent(this, CardDetailsActivity::class.java)
+                .putExtra(CardDetailsViewModel.EXTRA_CARD_ID, card.id),
+        )
+    }
+
+    override val loadingView: View get() = binding.loading
+
+    override fun setupViews(savedInstanceState: Bundle?) {
+        binding.cards.adapter = adapter
+        binding.retryButton.setOnClickListener { viewModel.load() }
+        binding.transferButton.setOnClickListener { startActivity(Intent(this, TransferActivity::class.java)) }
+        binding.settingsButton.setOnClickListener { startActivity(Intent(this, SettingsActivity::class.java)) }
+    }
+
+    override fun observeState() {
+        viewModel.uiState.collectOnStarted { state ->
+            showLoading(state.isLoading)
+            adapter.submitList(state.cards)
+            binding.errorState.isVisible = state.errorMessage != null
+            binding.content.isVisible = state.errorMessage == null
+            state.errorMessage?.let(::showError)
+        }
+    }
+
+    /** Home overrides the default: a full-screen error with a retry button. */
+    override fun showError(message: String) {
+        binding.errorMessage.text = message
+    }
+}

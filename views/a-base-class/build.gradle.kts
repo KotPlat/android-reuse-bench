@@ -1,0 +1,30 @@
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.hilt)
+}
+
+android {
+    namespace = "io.github.kotplat.reusebench.views.a"
+    compileSdk = 37
+    defaultConfig {
+        applicationId = "io.github.kotplat.reusebench.views.a"
+        minSdk = 26
+        targetSdk = 36
+        versionCode = 1
+        versionName = "1.0"
+    }
+    buildFeatures { viewBinding = true }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+kotlin { jvmToolchain(17) }
+
+dependencies {
+    implementation(project(":views:common"))
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compiler)
+}

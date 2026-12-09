@@ -1,0 +1,15 @@
+package io.github.kotplat.reusebench.views.a.screens
+
+import android.os.Bundle
+import dagger.hilt.android.AndroidEntryPoint
+import io.github.kotplat.reusebench.views.a.core.CoreActivity
+import io.github.kotplat.reusebench.views.common.databinding.ActivitySettingsBinding
+
+/** No ViewModel, no loading, no analytics: the screen that does not fit. */
+@AndroidEntryPoint
+class SettingsActivity : CoreActivity<ActivitySettingsBinding>(ActivitySettingsBinding::inflate) {
+
+    override fun setupViews(savedInstanceState: Bundle?) {
+        binding.toolbar.setNavigationOnClickListener { finish() }
+    }
+}

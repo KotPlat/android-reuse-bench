@@ -1,0 +1,14 @@
+pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+dependencyResolutionManagement {
+    repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
+    repositories { google(); mavenCentral() }
+}
+rootProject.name = "android-reuse-bench"
+
+// Shared by every approach: domain, fake data, validation. Not under test.
+include(":core")
+
+// View track. :views:common holds layouts and ViewModels, identical for all
+// approaches, so the app modules differ only in how screens reuse behaviour.
+include(":views:common")
+include(":views:a-base-class")

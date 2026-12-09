@@ -166,9 +166,10 @@ For Hilt (`@AndroidEntryPoint`), Fragments, edge-to-edge, splash screen and
 
 ## 6. Bias rules
 
-1. **Predictions first.** Before building, write what you expect for every
-   metric in `PREDICTIONS.md` and commit it. The article shows where the data
-   disagreed with you.
+1. **Facts only.** Every claim in the article is backed by either a
+   measurement from this repo (with the script and commit that produced it)
+   or a link to a primary source: official docs, library source code, or
+   generated code quoted from the build. Anything that is neither stays out.
 2. **Best version of each approach.** Each module follows the idioms of its
    approach. Before measuring, each module gets a review asking only: "Would a
    fan of this approach write it this way?"
@@ -184,7 +185,6 @@ For Hilt (`@AndroidEntryPoint`), Fragments, edge-to-edge, splash screen and
 ## 7. Deliverables
 
 - `SPEC.md` (this file, frozen before code)
-- `PREDICTIONS.md` (committed before code)
 - Modules per approach, both tracks
 - `scripts/`: commands to rerun every metric
 - `RESULTS.md`: raw numbers, versions, device
@@ -200,3 +200,5 @@ For Hilt (`@AndroidEntryPoint`), Fragments, edge-to-edge, splash screen and
 ## Changelog
 
 - 2026-12-09: first draft.
+- 2026-12-09: replaced "predictions first" with "facts only": every claim
+  needs a measurement from this repo or a primary source.
