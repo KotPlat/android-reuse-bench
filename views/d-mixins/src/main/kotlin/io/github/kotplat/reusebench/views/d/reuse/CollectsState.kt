@@ -1,6 +1,5 @@
 package io.github.kotplat.reusebench.views.d.reuse
 
-import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
@@ -19,12 +18,19 @@ interface CollectsState : LifecycleOwner {
     }
 }
 
-/** For Fragments: collect with the view's lifecycle, not the Fragment's. */
+/**
+ * For Fragments: collect with the view's lifecycle, not the Fragment's.
+ * Fragment already has getViewLifecycleOwner(), so it satisfies this
+ * member without writing any code.
+ */
 interface CollectsViewState {
-    fun <T> Fragment.collectOnViewStarted(flow: Flow<T>, action: suspend (T) -> Unit) {
-        viewLifecycleOwner.lifecycleScope.launch {
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                flow.collect { action(it) }
+    fun getViewLifecycleOwner(): LifecycleOwner
+
+    fun <T> Flow<T>.collectOnViewStarted(action: suspend (T) -> Unit) {
+        val owner = getViewLifecycleOwner()
+        owner.lifecycleScope.launch {
+            owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                collect { action(it) }
             }
         }
     }

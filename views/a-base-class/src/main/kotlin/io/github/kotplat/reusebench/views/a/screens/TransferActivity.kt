@@ -39,7 +39,7 @@ class TransferActivity : CoreActivity<ActivityTransferBinding>(ActivityTransferB
                 getString(R.string.invalid_phone).takeIf { state.formError == TransferError.InvalidPhone }
             binding.amountLayout.error =
                 getString(R.string.invalid_amount).takeIf { state.formError == TransferError.InvalidAmount }
-            state.errorMessage?.let(::showError)
+            renderError(state.errorMessage, viewModel::errorShown)
         }
         viewModel.events.collectOnStarted { event ->
             when (event) {

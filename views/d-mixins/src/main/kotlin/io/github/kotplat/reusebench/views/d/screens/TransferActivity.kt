@@ -53,7 +53,10 @@ class TransferActivity :
                 getString(R.string.invalid_phone).takeIf { state.formError == TransferError.InvalidPhone }
             binding.amountLayout.error =
                 getString(R.string.invalid_amount).takeIf { state.formError == TransferError.InvalidAmount }
-            state.errorMessage?.let(::showError)
+            state.errorMessage?.let {
+                showError(it)
+                viewModel.errorShown()
+            }
         }
         viewModel.events.collectOnStarted { event ->
             when (event) {

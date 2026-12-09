@@ -40,6 +40,13 @@ class CardDetailsViewModel @Inject constructor(
         }
     }
 
+    /**
+     * The screen calls this once it has shown the error, so the error is not
+     * shown again after rotation. This is the "consume the event in state"
+     * pattern from developer.android.com/topic/architecture/ui-layer/events.
+     */
+    fun errorShown() = _uiState.update { it.copy(errorMessage = null) }
+
     companion object {
         const val EXTRA_CARD_ID = "cardId"
     }

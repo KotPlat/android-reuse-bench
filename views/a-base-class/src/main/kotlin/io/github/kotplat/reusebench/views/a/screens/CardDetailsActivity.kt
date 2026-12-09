@@ -29,7 +29,7 @@ class CardDetailsActivity : CoreActivity<ActivityCardDetailsBinding>(ActivityCar
                 binding.last4.text = "•••• ${card.last4}"
                 binding.balance.text = formatMoney(card.balanceCents)
             }
-            state.errorMessage?.let(::showError)
+            renderError(state.errorMessage, viewModel::errorShown)
         }
     }
 }

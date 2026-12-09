@@ -15,3 +15,11 @@ include(":views:a-base-class")
 include(":views:b-extensions")
 include(":views:c-composition")
 include(":views:d-mixins")
+
+// Compose track. :compose:common holds the theme, routes and stateless UI
+// pieces; each approach module owns its ViewModels and screen wiring.
+include(":compose:common")
+include(":compose:a-templates")
+include(":compose:b-extensions")
+include(":compose:c-composition")
+include(":compose:d-mixins")

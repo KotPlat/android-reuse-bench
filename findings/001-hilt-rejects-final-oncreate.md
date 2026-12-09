@@ -21,16 +21,30 @@ Activity class, as Hilt needs to override it to inject SavedStateHandle.
 
 Hilt generates a class between the base and each screen
 (`HomeActivity` -> `Hilt_HomeActivity` -> `CoreActivity`). The generated class
-overrides `onCreate` to set up the `SavedStateHandle` holder, so the base's
-`onCreate` must stay overridable.
+overrides `onCreate`. From
+`build/generated/ksp/debug/java/.../Hilt_HomeActivity.java`:
+
+```java
+protected void onCreate(Bundle savedInstanceState) {
+  super.onCreate(savedInstanceState);
+  initSavedStateHandleHolders();
+}
+```
+
+So the base's `onCreate` must stay overridable.
 
 ## What it costs approach A
 
 The compile-time guarantee "no screen can override `onCreate`" is not
-available with Hilt. The workaround is to leave `onCreate` open and rely on
-documentation, so overriding it is caught by review, not by the compiler.
-This feeds M3 (safety): the "override onCreate and skip a step" mutation
-is no longer a compile error for approach A when Hilt is used.
+available with Hilt. The workaround is to leave `onCreate` open and document
+"use the hooks instead". This feeds M3 (safety): a screen that overrides
+`onCreate` is no longer a compile error for approach A when Hilt is used.
+
+One safety net remains. `Activity.onCreate` is annotated `@CallSuper`
+(`android-35/android/app/Activity.java`, line 1804), so a screen that skips
+`super.onCreate` fails at runtime with `SuperNotCalledException`. Whether
+Lint also flags it through the `CoreActivity` override is measured in M3,
+not assumed here.
 
 ## Reproduce
 

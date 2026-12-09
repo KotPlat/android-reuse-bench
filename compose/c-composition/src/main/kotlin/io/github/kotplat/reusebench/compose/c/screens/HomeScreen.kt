@@ -1,0 +1,42 @@
+package io.github.kotplat.reusebench.compose.c.screens
+
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.kotplat.reusebench.compose.c.reuse.LoadingBox
+import io.github.kotplat.reusebench.compose.common.R
+import io.github.kotplat.reusebench.compose.common.ui.CardList
+import io.github.kotplat.reusebench.compose.common.ui.FullScreenError
+import io.github.kotplat.reusebench.compose.common.ui.HomeActions
+import io.github.kotplat.reusebench.core.Card
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun HomeScreen(
+    onOpenCard: (Card) -> Unit,
+    onTransfer: () -> Unit,
+    onSettings: () -> Unit,
+    viewModel: HomeViewModel = hiltViewModel(),
+) {
+    val status by viewModel.status.collectAsStateWithLifecycle()
+    val cards by viewModel.cards.collectAsStateWithLifecycle()
+    Scaffold(
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.home_title)) }) },
+        bottomBar = { HomeActions(onTransfer, onSettings) },
+    ) { padding ->
+        LoadingBox(status.isLoading, Modifier.padding(padding)) {
+            // Home shows errors full screen instead of the default Snackbar.
+            val error = status.errorMessage
+            if (error != null) FullScreenError(error, onRetry = viewModel::load)
+            else CardList(cards, onCardClick = onOpenCard)
+        }
+    }
+}

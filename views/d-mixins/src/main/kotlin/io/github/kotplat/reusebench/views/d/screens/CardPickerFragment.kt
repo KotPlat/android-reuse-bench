@@ -31,7 +31,7 @@ class CardPickerFragment : Fragment(), CollectsViewState {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         binding.cards.adapter = adapter
-        collectOnViewStarted(viewModel.uiState) { state ->
+        viewModel.uiState.collectOnViewStarted { state ->
             adapter.submitList(state.cards)
             adapter.selectedId = state.selectedCardId
         }

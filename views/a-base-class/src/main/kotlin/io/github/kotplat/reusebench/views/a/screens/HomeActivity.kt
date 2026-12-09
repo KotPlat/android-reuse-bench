@@ -37,14 +37,14 @@ class HomeActivity : CoreActivity<ActivityHomeBinding>(ActivityHomeBinding::infl
         viewModel.uiState.collectOnStarted { state ->
             showLoading(state.isLoading)
             adapter.submitList(state.cards)
-            binding.errorState.isVisible = state.errorMessage != null
-            binding.content.isVisible = state.errorMessage == null
-            state.errorMessage?.let(::showError)
+            renderError(state.errorMessage)
         }
     }
 
     /** Home overrides the default: a full-screen error with a retry button. */
-    override fun showError(message: String) {
+    override fun renderError(message: String?, onShown: () -> Unit) {
+        binding.errorState.isVisible = message != null
+        binding.content.isVisible = message == null
         binding.errorMessage.text = message
     }
 }

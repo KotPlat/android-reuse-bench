@@ -34,7 +34,6 @@ abstract class CoreActivity<VB : ViewBinding>(
         private set
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        onPreCreate()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         binding = inflate(layoutInflater)
@@ -44,9 +43,6 @@ abstract class CoreActivity<VB : ViewBinding>(
         setupViews(savedInstanceState)
         observeState()
     }
-
-    /** Hook: runs before super.onCreate(), e.g. for installSplashScreen(). */
-    protected open fun onPreCreate() = Unit
 
     /** Required: click listeners, adapters, toolbar. */
     protected abstract fun setupViews(savedInstanceState: Bundle?)
@@ -64,8 +60,15 @@ abstract class CoreActivity<VB : ViewBinding>(
         loadingView?.isVisible = isLoading
     }
 
-    protected open fun showError(message: String) {
+    /**
+     * Hook: shows the screen's error, or clears it when [message] is null.
+     * The default shows a Snackbar once and calls [onShown] so the
+     * ViewModel can forget the error. Override to show errors differently.
+     */
+    protected open fun renderError(message: String?, onShown: () -> Unit = {}) {
+        if (message == null) return
         Snackbar.make(binding.root, message, Snackbar.LENGTH_LONG).show()
+        onShown()
     }
 
     protected fun <T> Flow<T>.collectOnStarted(action: suspend (T) -> Unit) {

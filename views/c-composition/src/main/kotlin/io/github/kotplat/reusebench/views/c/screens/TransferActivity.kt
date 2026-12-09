@@ -4,8 +4,9 @@ import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.commit
-import androidx.lifecycle.flowWithLifecycle
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.kotplat.reusebench.core.Analytics
@@ -19,8 +20,7 @@ import io.github.kotplat.reusebench.views.common.TransferEvent
 import io.github.kotplat.reusebench.views.common.TransferViewModel
 import io.github.kotplat.reusebench.views.common.databinding.ActivityTransferBinding
 import javax.inject.Inject
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class TransferActivity : AppCompatActivity() {
@@ -44,29 +44,35 @@ class TransferActivity : AppCompatActivity() {
             viewModel.onSend(binding.phone.text.toString(), binding.amount.text.toString())
         }
 
-        viewModel.uiState
-            .flowWithLifecycle(lifecycle)
-            .onEach { state ->
-                feedback.showLoading(state.isLoading)
-                binding.phoneLayout.error =
-                    getString(R.string.invalid_phone).takeIf { state.formError == TransferError.InvalidPhone }
-                binding.amountLayout.error =
-                    getString(R.string.invalid_amount).takeIf { state.formError == TransferError.InvalidAmount }
-                state.errorMessage?.let(feedback::showError)
-            }
-            .launchIn(lifecycleScope)
-
-        viewModel.events
-            .flowWithLifecycle(lifecycle)
-            .onEach { event ->
-                when (event) {
-                    is TransferEvent.Sent -> Snackbar.make(
-                        binding.root,
-                        getString(R.string.sent, formatMoney(event.amountCents), event.toPhone),
-                        Snackbar.LENGTH_LONG,
-                    ).show()
+        // Two flows: one repeatOnLifecycle with a launch per flow, as the
+        // flowWithLifecycle KDoc recommends for collecting several flows.
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    viewModel.uiState.collect { state ->
+                        feedback.showLoading(state.isLoading)
+                        binding.phoneLayout.error =
+                            getString(R.string.invalid_phone).takeIf { state.formError == TransferError.InvalidPhone }
+                        binding.amountLayout.error =
+                            getString(R.string.invalid_amount).takeIf { state.formError == TransferError.InvalidAmount }
+                        state.errorMessage?.let {
+                            feedback.showError(it)
+                            viewModel.errorShown()
+                        }
+                    }
+                }
+                launch {
+                    viewModel.events.collect { event ->
+                        when (event) {
+                            is TransferEvent.Sent -> Snackbar.make(
+                                binding.root,
+                                getString(R.string.sent, formatMoney(event.amountCents), event.toPhone),
+                                Snackbar.LENGTH_LONG,
+                            ).show()
+                        }
+                    }
                 }
             }
-            .launchIn(lifecycleScope)
+        }
     }
 }

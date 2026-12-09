@@ -42,7 +42,10 @@ class CardDetailsActivity : AppCompatActivity() {
                     binding.last4.text = "•••• ${card.last4}"
                     binding.balance.text = formatMoney(card.balanceCents)
                 }
-                state.errorMessage?.let(feedback::showError)
+                state.errorMessage?.let {
+                    feedback.showError(it)
+                    viewModel.errorShown()
+                }
             }
             .launchIn(lifecycleScope)
     }

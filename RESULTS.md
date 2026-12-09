@@ -2,9 +2,9 @@
 
 Raw numbers only. How each one is measured is in [SPEC.md](SPEC.md).
 
-> **Status: preliminary.** Spec rule 2 says each version gets a review
-> ("would a fan of this approach write it this way?") before its numbers
-> count. That review has not happened yet, so these numbers may change.
+> **Status:** the View versions have had their fan review (below). The
+> Compose versions have not yet. Measurements still missing are listed at
+> the end.
 
 ## Setup
 
@@ -15,18 +15,32 @@ Raw numbers only. How each one is measured is in [SPEC.md](SPEC.md).
 - Smoke test: each version launched on an Android emulator (emulator-5554),
   Home -> Transfer (with the Fragment), no crashes.
 
-## M1. Boilerplate (View track)
+## M1. Boilerplate
 
 Kotlin code lines from `cloc` (blank and comment lines excluded; import lines
-**are** counted). "Reuse code" is each version's `reuse/` folder. Rerun with
-`scripts/m1-boilerplate.sh`.
+**are** counted). "Reuse code" is each version's `reuse/` folder; "App shell"
+is the Application, Activity and nav files at the module root. Rerun with
+`scripts/m1-boilerplate.sh views` or `compose`.
 
-| Module | Reuse code | App class | Splash | Home | CardDetails | Transfer | CardPickerFragment | Settings | Screens total | Median screen | All |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| a-base-class | 104 | 5 | 17 | 41 | 29 | 48 | 22 | 11 | 168 | 25.5 | 277 |
-| b-extensions | 61 | 5 | 15 | 35 | 35 | 54 | 34 | 14 | 187 | 34.5 | 253 |
-| c-composition | 90 | 11 | 15 | 49 | 42 | 64 | 31 | 15 | 216 | 36.5 | 317 |
-| d-mixins | 72 | 5 | 15 | 47 | 41 | 60 | 34 | 15 | 212 | 37.5 | 289 |
+Measured after the fan reviews (see "Reviews" below).
+
+### View track
+
+| Module | Reuse code | App shell | ViewModels | Screens | Median screen | Total |
+|---|---|---|---|---|---|---|
+| a-base-class | 104 | 5 | 0 | 166 | 25.5 | 275 |
+| b-extensions | 61 | 5 | 0 | 183 | 29.5 | 249 |
+| c-composition | 88 | 11 | 0 | 224 | 38 | 323 |
+| d-mixins | 73 | 5 | 0 | 218 | 39 | 296 |
+
+### Compose track
+
+| Module | Reuse code | App shell | ViewModels | Screens | Median screen | Total |
+|---|---|---|---|---|---|---|
+| a-templates | 114 | 51 | 105 | 105 | 20 | 375 |
+| b-extensions | 39 | 51 | 132 | 179 | 40.5 | 401 |
+| c-composition | 78 | 60 | 108 | 177 | 39.5 | 423 |
+| d-mixins | 33 | 51 | 119 | 202 | 45 | 405 |
 
 ## M4. Compatibility (so far)
 
@@ -34,8 +48,27 @@ Kotlin code lines from `cloc` (blank and comment lines excluded; import lines
 |---|---|---|
 | [001](findings/001-hilt-rejects-final-oncreate.md) | A | Hilt refuses a `final onCreate` in a base Activity. A keeps `onCreate` open. |
 | [002](findings/002-by-delegation-cannot-use-the-activity.md) | C | `by` interface delegation cannot pass the Activity to its delegate. C uses properties and lifecycle observers instead. |
+| [003](findings/003-by-delegation-works-in-viewmodels.md) | C (Compose) | `by` delegation works in ViewModels, where the delegate needs nothing from its owner. |
+| [004](findings/004-mixin-state-must-be-public.md) | D (Compose) | Interface members can't be `protected` or abstract `private`, so mixin state is public. |
+| [005](findings/005-compose-mixins-reach-viewmodels-only.md) | D (Compose) | Composables are functions, so mixins only reach the ViewModel. |
+
+## Reviews
+
+Each View version was reviewed by a separate agent told to argue for that
+approach ("would a fan write it this way?"). Changes applied:
+
+- A: Splash left out of the template (it inflated an unused layout);
+  `renderError(message?)` hook owns the whole error UI.
+- B: Fragment binds in `onViewCreated` as a local; no field to clear.
+- C: Fragment delegate fixed (bound again after the view lifecycle ended;
+  missed cleanup if the Fragment never reached STARTED); Transfer collects
+  two flows with one `repeatOnLifecycle`, per the `flowWithLifecycle` KDoc.
+- D: `CollectsViewState` declares `getViewLifecycleOwner()`.
+- All: `jvmDefault = NO_COMPATIBILITY` in every module; shared ViewModels
+  gained `errorShown()` so a Snackbar error is not shown again after
+  rotation.
 
 ## Not measured yet
 
-M1 for Compose, M2 cost of change, M3 safety, the rest of M4, M5
+Fan review of the Compose versions, M2 cost of change, M3 safety, the rest of M4, M5
 testability, M6 build cost, M7 runtime.

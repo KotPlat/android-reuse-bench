@@ -43,7 +43,10 @@ class CardDetailsActivity :
                 binding.last4.text = "•••• ${card.last4}"
                 binding.balance.text = formatMoney(card.balanceCents)
             }
-            state.errorMessage?.let(::showError)
+            state.errorMessage?.let {
+                showError(it)
+                viewModel.errorShown()
+            }
         }
     }
 }
