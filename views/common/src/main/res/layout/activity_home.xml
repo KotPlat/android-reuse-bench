@@ -39,6 +39,13 @@
                 android:text="@string/transfer_title" />
 
             <com.google.android.material.button.MaterialButton
+                android:id="@+id/receiptsButton"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/receipts_title" />
+
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/settingsButton"
                 style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="wrap_content"
