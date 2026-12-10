@@ -42,6 +42,55 @@ Measured after the fan reviews (see "Reviews" below).
 | c-composition | 86 | 60 | 109 | 177 | 39.5 | 432 |
 | d-mixins | 82 | 51 | 122 | 188 | 43 | 443 |
 
+## M2. Cost of change (View track)
+
+Branch `m2/views`, one commit per change request on top of `bf11539` (the
+shared pieces: Receipt model, `ReceiptsViewModel`, layouts, `screenReady` in
+`Analytics`). Counted with `git diff --numstat` per module. "Code lines"
+leaves out `import` lines. Every commit builds all four apps.
+
+| Change | Module | Files | Lines (+/−) | Code lines (+/−) | Screens touched |
+|---|---|---|---|---|---|
+| 1. New Receipts screen (`f3bf2d7`) | a-base-class | 3 | +32 −0 | +24 −0 | 2 (new + Home button) |
+| | b-extensions | 3 | +37 −0 | +26 −0 | 2 |
+| | c-composition | 3 | +44 −0 | +31 −0 | 2 |
+| | d-mixins | 3 | +42 −0 | +30 −0 | 2 |
+| 2. "Screen opened" on 3 more screens (`3af3a6a`) | a-base-class | 3 | +5 −1 | +5 −1 | 3 |
+| | b-extensions | 3 | +19 −1 | +10 −1 | 3 |
+| | c-composition | 3 | +19 −1 | +10 −1 | 3 |
+| | d-mixins | 3 | +25 −4 | +16 −4 | 3 |
+| 3. Card details errors full screen (`be260b0`) | a-base-class | 1 | +9 −0 | +8 −0 | 1 |
+| | b-extensions | 1 | +5 −5 | +5 −4 | 1 |
+| | c-composition | 1 | +9 −5 | +8 −5 | 1 |
+| | d-mixins | 1 | +10 −4 | +9 −4 | 1 |
+| 4. "Screen ready" on every screen (`19fe2e0`) | a-base-class | 1 | +14 −0 | +14 −0 | 0 |
+| | b-extensions | 6 | +29 −0 | +21 −0 | 5 |
+| | c-composition | 6 | +43 −0 | +35 −0 | 5 |
+| | d-mixins | 6 | +23 −2 | +22 −2 | 5 |
+
+Rule used for change 4: log once per visit, after the first state that is
+not loading (a loaded state or an error); not again after rotation. Settings
+has no loading, so it logs once it is set up. Splash is excluded. All four
+versions use the same logic: a saved-state entry marks "already logged".
+
+Ripple effects and order dependencies:
+
+- **A, change 4:** the template logs from `showLoading(false)` and, for
+  screens without a loading view, at the end of `onCreate`. No screen
+  changed. It logs only for screens that set `analyticsName`; before
+  change 2, Home, Receipts and Settings had none, so they would have been
+  skipped silently. A screen that overrides `showLoading` without calling
+  `super` would also be skipped silently.
+- **D, change 4:** `TracksScreen` now extends `SavedStateRegistryOwner`.
+  Activities satisfy that for free. It reached every screen only because
+  change 2 had already added `TracksScreen` to the last three; in the
+  other order, D would also add the mixin, two members and an inject to
+  three more screens.
+- **B, C, change 4:** each screen adds the call itself; nothing outside the
+  helper changed.
+- **Change 3:** each version follows the same pattern Home already used.
+  None of them needed a change outside Card details.
+
 ## M4. Compatibility (so far)
 
 | Finding | Approach | Result |
@@ -96,5 +145,5 @@ Each Compose version had the same kind of review. Changes applied:
 
 ## Not measured yet
 
-M2 cost of change, M3 safety, the rest of M4, M5
+M2 cost of change for the Compose track, M3 safety, the rest of M4, M5
 testability, M6 build cost, M7 runtime.
