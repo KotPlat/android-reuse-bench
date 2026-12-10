@@ -24,6 +24,7 @@ class HomeActivity : CoreActivity<ActivityHomeBinding>(ActivityHomeBinding::infl
         )
     }
 
+    override val analyticsName = "home"
     override val loadingView: View get() = binding.loading
 
     override fun setupViews(savedInstanceState: Bundle?) {

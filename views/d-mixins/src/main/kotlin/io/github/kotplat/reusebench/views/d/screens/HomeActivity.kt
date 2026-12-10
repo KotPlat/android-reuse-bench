@@ -7,6 +7,7 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import dagger.hilt.android.AndroidEntryPoint
+import io.github.kotplat.reusebench.core.Analytics
 import io.github.kotplat.reusebench.views.common.CardAdapter
 import io.github.kotplat.reusebench.views.common.CardDetailsViewModel
 import io.github.kotplat.reusebench.views.common.HomeViewModel
@@ -15,9 +16,14 @@ import io.github.kotplat.reusebench.views.d.reuse.CollectsState
 import io.github.kotplat.reusebench.views.d.reuse.EdgeToEdgeScreen
 import io.github.kotplat.reusebench.views.d.reuse.HasLoading
 import io.github.kotplat.reusebench.views.d.reuse.ShowsErrors
+import io.github.kotplat.reusebench.views.d.reuse.TracksScreen
+import javax.inject.Inject
 
 @AndroidEntryPoint
-class HomeActivity : AppCompatActivity(), EdgeToEdgeScreen, CollectsState, HasLoading, ShowsErrors {
+class HomeActivity : AppCompatActivity(), EdgeToEdgeScreen, CollectsState, HasLoading, ShowsErrors, TracksScreen {
+
+    @Inject override lateinit var analytics: Analytics
+    override val analyticsName = "home"
 
     private val binding by lazy { ActivityHomeBinding.inflate(layoutInflater) }
     private val viewModel: HomeViewModel by viewModels()
@@ -35,6 +41,7 @@ class HomeActivity : AppCompatActivity(), EdgeToEdgeScreen, CollectsState, HasLo
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentEdgeToEdge(binding.root)
+        trackOpened(savedInstanceState)
 
         binding.cards.adapter = adapter
         binding.retryButton.setOnClickListener { viewModel.load() }

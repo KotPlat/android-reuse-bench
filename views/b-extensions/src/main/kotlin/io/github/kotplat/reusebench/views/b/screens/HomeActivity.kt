@@ -5,16 +5,21 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import dagger.hilt.android.AndroidEntryPoint
+import io.github.kotplat.reusebench.core.Analytics
 import io.github.kotplat.reusebench.views.b.reuse.collectOnStarted
+import io.github.kotplat.reusebench.views.b.reuse.screenOpened
 import io.github.kotplat.reusebench.views.b.reuse.setContentBinding
 import io.github.kotplat.reusebench.views.b.reuse.start
 import io.github.kotplat.reusebench.views.common.CardAdapter
 import io.github.kotplat.reusebench.views.common.CardDetailsViewModel
 import io.github.kotplat.reusebench.views.common.HomeViewModel
 import io.github.kotplat.reusebench.views.common.databinding.ActivityHomeBinding
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class HomeActivity : AppCompatActivity() {
+
+    @Inject lateinit var analytics: Analytics
 
     private val viewModel: HomeViewModel by viewModels()
 
@@ -25,6 +30,7 @@ class HomeActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val binding = setContentBinding(ActivityHomeBinding::inflate)
+        analytics.screenOpened("home", savedInstanceState)
 
         binding.cards.adapter = adapter
         binding.retryButton.setOnClickListener { viewModel.load() }

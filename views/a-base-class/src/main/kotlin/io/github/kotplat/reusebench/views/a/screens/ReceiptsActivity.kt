@@ -14,6 +14,7 @@ class ReceiptsActivity : CoreActivity<ActivityReceiptsBinding>(ActivityReceiptsB
 
     private val viewModel: ReceiptsViewModel by viewModels()
 
+    override val analyticsName = "receipts"
     override val loadingView: View get() = binding.loading
 
     override fun setupViews(savedInstanceState: Bundle?) {

@@ -8,17 +8,22 @@ import androidx.core.view.isVisible
 import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
+import io.github.kotplat.reusebench.core.Analytics
+import io.github.kotplat.reusebench.views.c.reuse.LogScreenOpened
 import io.github.kotplat.reusebench.views.c.reuse.ScreenFeedback
 import io.github.kotplat.reusebench.views.c.reuse.viewBinding
 import io.github.kotplat.reusebench.views.common.CardAdapter
 import io.github.kotplat.reusebench.views.common.CardDetailsViewModel
 import io.github.kotplat.reusebench.views.common.HomeViewModel
 import io.github.kotplat.reusebench.views.common.databinding.ActivityHomeBinding
+import javax.inject.Inject
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 
 @AndroidEntryPoint
 class HomeActivity : AppCompatActivity() {
+
+    @Inject lateinit var analytics: Analytics
 
     private val binding by viewBinding(ActivityHomeBinding::inflate)
     private val viewModel: HomeViewModel by viewModels()
@@ -38,6 +43,7 @@ class HomeActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
+        lifecycle.addObserver(LogScreenOpened(analytics, "home", savedInstanceState))
 
         binding.cards.adapter = adapter
         binding.retryButton.setOnClickListener { viewModel.load() }
