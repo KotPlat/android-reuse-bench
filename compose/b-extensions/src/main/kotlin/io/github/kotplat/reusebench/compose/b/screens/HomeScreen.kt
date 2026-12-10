@@ -26,12 +26,13 @@ fun HomeScreen(
     onOpenCard: (Card) -> Unit,
     onTransfer: () -> Unit,
     onSettings: () -> Unit,
+    onReceipts: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     Scaffold(
         topBar = { TopAppBar(title = { Text(stringResource(R.string.home_title)) }) },
-        bottomBar = { HomeActions(onTransfer, onSettings) },
+        bottomBar = { HomeActions(onTransfer, onSettings, onReceipts = onReceipts) },
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             // Home shows errors full screen instead of the default Snackbar.

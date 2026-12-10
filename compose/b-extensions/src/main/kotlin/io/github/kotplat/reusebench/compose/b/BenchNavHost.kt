@@ -6,10 +6,12 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import io.github.kotplat.reusebench.compose.b.screens.CardDetailsScreen
 import io.github.kotplat.reusebench.compose.b.screens.HomeScreen
+import io.github.kotplat.reusebench.compose.b.screens.ReceiptsScreen
 import io.github.kotplat.reusebench.compose.b.screens.SettingsScreen
 import io.github.kotplat.reusebench.compose.b.screens.TransferScreen
 import io.github.kotplat.reusebench.compose.common.CardDetailsRoute
 import io.github.kotplat.reusebench.compose.common.HomeRoute
+import io.github.kotplat.reusebench.compose.common.ReceiptsRoute
 import io.github.kotplat.reusebench.compose.common.SettingsRoute
 import io.github.kotplat.reusebench.compose.common.TransferRoute
 
@@ -22,10 +24,12 @@ fun BenchNavHost() {
                 onOpenCard = { nav.navigate(CardDetailsRoute(it.id)) },
                 onTransfer = { nav.navigate(TransferRoute) },
                 onSettings = { nav.navigate(SettingsRoute) },
+                onReceipts = { nav.navigate(ReceiptsRoute) },
             )
         }
         composable<CardDetailsRoute> { CardDetailsScreen(onBack = nav::popBackStack) }
         composable<TransferRoute> { TransferScreen(onBack = nav::popBackStack) }
+        composable<ReceiptsRoute> { ReceiptsScreen(onBack = nav::popBackStack) }
         composable<SettingsRoute> { SettingsScreen(onBack = nav::popBackStack) }
     }
 }

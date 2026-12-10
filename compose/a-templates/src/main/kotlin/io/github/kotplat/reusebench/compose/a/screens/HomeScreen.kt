@@ -15,6 +15,7 @@ fun HomeScreen(
     onOpenCard: (Card) -> Unit,
     onTransfer: () -> Unit,
     onSettings: () -> Unit,
+    onReceipts: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     AppScreen(
@@ -22,7 +23,7 @@ fun HomeScreen(
         title = stringResource(R.string.home_title),
         // Home shows errors full screen instead of the default Snackbar.
         errorContent = { FullScreenError(it, onRetry = viewModel::load) },
-        bottomBar = { HomeActions(onTransfer, onSettings) },
+        bottomBar = { HomeActions(onTransfer, onSettings, onReceipts = onReceipts) },
     ) { state ->
         CardList(state.cards, onCardClick = onOpenCard)
     }
