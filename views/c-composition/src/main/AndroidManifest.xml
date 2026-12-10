@@ -19,5 +19,6 @@
         <activity android:name=".screens.CardDetailsActivity" />
         <activity android:name=".screens.TransferActivity" />
         <activity android:name=".screens.SettingsActivity" />
+        <activity android:name=".screens.ReceiptsActivity" />
     </application>
 </manifest>

@@ -29,6 +29,7 @@ class HomeActivity : AppCompatActivity() {
         binding.cards.adapter = adapter
         binding.retryButton.setOnClickListener { viewModel.load() }
         binding.transferButton.setOnClickListener { start<TransferActivity>() }
+        binding.receiptsButton.setOnClickListener { start<ReceiptsActivity>() }
         binding.settingsButton.setOnClickListener { start<SettingsActivity>() }
 
         viewModel.uiState.collectOnStarted(this) { state ->
