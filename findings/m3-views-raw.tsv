@@ -1,0 +1,31 @@
+V1	b	compile error	e: file:///Users/ahmednobi/work/android-reuse-bench/views/b-extensions/src/main/kotlin/io/github/kotplat/reusebench/views/b/screens/CardDetailsActivity.kt:29:9 Unresolved reference 'binding'.
+V1	c	silent bug	java.lang.AssertionError: balance EGP 12,500.00 not shown
+V1	d	silent bug	java.lang.AssertionError: balance EGP 12,500.00 not shown
+V2	a	silent bug	java.lang.AssertionError: balance EGP 12,500.00 not shown
+V2	b	silent bug	java.lang.AssertionError: balance EGP 12,500.00 not shown
+V2	c	silent bug	java.lang.AssertionError: balance EGP 12,500.00 not shown
+V2	d	silent bug	java.lang.AssertionError: balance EGP 12,500.00 not shown
+V3	a	silent bug	org.junit.ComparisonFailure: the stopped screen was updated expected:<EGP 12,[500].00> but was:<EGP 12,[499].00>
+V3	b	silent bug	org.junit.ComparisonFailure: the stopped screen was updated expected:<EGP 12,[500].00> but was:<EGP 12,[499].00>
+V3	c	silent bug	org.junit.ComparisonFailure: the stopped screen was updated expected:<EGP 12,[500].00> but was:<EGP 12,[499].00>
+V3	d	silent bug	org.junit.ComparisonFailure: the stopped screen was updated expected:<EGP 12,[500].00> but was:<EGP 12,[499].00>
+V4	b	silent bug	java.lang.AssertionError: collectors on TransferViewModel.uiState expected:<2> but was:<3>
+V4	c	silent bug	java.lang.AssertionError: collectors on TransferViewModel.uiState expected:<2> but was:<3>
+V4	d	silent bug	java.lang.AssertionError: collectors on TransferViewModel.uiState expected:<2> but was:<3>
+V5	d	silent bug	java.lang.AssertionError: a ViewBinding outlives the Fragment's view expected:<null> but was:<_binding>
+V6	a	silent bug	java.lang.AssertionError: error shown again after rotation
+V6	b	silent bug	java.lang.AssertionError: error shown again after rotation
+V6	c	silent bug	java.lang.AssertionError: error shown again after rotation
+V6	d	silent bug	java.lang.AssertionError: error shown again after rotation
+V7	a	no visible harm	
+V7	b	no visible harm	
+V7	c	crash at runtime	java.lang.IllegalStateException: You need to use a Theme.AppCompat theme (or descendant) with this activity.
+V7	d	no visible harm	
+V8	a	lint warning	MissingSuperCall (CardDetailsActivity.kt): Overriding method should call `super.onCreate` | test: crash android.util.SuperNotCalledException: Activity {io.github.kotplat.reusebench.views.a/io.github.kotplat.reusebench.views.a.screens.CardDetailsActivity} did not call through to super.onCreate()
+V8	b	lint warning	MissingSuperCall (CardDetailsActivity.kt): Overriding method should call `super.onCreate` | test: crash kotlin.UninitializedPropertyAccessException: lateinit property analytics has not been initialized
+V8	c	lint warning	MissingSuperCall (CardDetailsActivity.kt): Overriding method should call `super.onCreate` | test: crash kotlin.UninitializedPropertyAccessException: lateinit property analytics has not been initialized
+V8	d	lint warning	MissingSuperCall (CardDetailsActivity.kt): Overriding method should call `super.onCreate` | test: crash kotlin.UninitializedPropertyAccessException: lateinit property analytics has not been initialized
+V9	a	silent bug	java.lang.AssertionError: expected:<1> but was:<0>
+V9	b	silent bug	java.lang.AssertionError: expected:<1> but was:<0>
+V9	c	silent bug	java.lang.AssertionError: expected:<1> but was:<0>
+V9	d	silent bug	java.lang.AssertionError: expected:<1> but was:<0>

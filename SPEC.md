@@ -131,6 +131,63 @@ For each module, remove one required step at a time and record what catches it:
   **crash at runtime**, or **silent bug**.
 - A UI test checks for each silent bug, so "silent" is proven, not assumed.
 
+#### M3 protocol, View track (fixed 2026-12-10, before any mutation was run)
+
+Each mutation is one small edit to one version, made the way a hurried
+developer would make it. When the version has no such step, because shared
+code does it or there is nothing to do, the result is **no step to forget**.
+Otherwise the edit is applied alone and checked in this order; the first
+check that catches it is the result:
+
+1. **Compile error:** `compileDebugKotlin` fails.
+2. **Lint warning:** `lintDebug` reports an issue that the unmutated
+   version does not have, on the mutated code.
+3. **Crash at runtime:** the app crashes in the test below.
+4. **Silent bug:** nothing above catches it, and the test below shows the
+   wrong behaviour.
+
+The tests are instrumented tests (`SafetyTest`), the same code in every
+module apart from package names, run on an emulator. They reach the shared
+fake repository and recording analytics through a Hilt entry point in
+`:views:common`. A test that passes on the mutated code means the mutation
+did no visible harm, which is also recorded.
+
+| # | Mutation | A | B | C | D | Test that shows it |
+|---|---|---|---|---|---|---|
+| V1 | Forget to set the content | no step (template) | drop `setContentBinding(...)` | drop `setContentView(binding.root)` | drop `setContentEdgeToEdge(binding.root)` | Card details shows the balance |
+| V2 | Forget to collect state | drop the `observeState()` override | drop the collect block | drop the collect chain | drop the collect block | Card details shows the balance |
+| V3 | Collect without lifecycle safety | `lifecycleScope.launch { uiState.collect { } }` instead of the helper | same as A | drop `.flowWithLifecycle(lifecycle)` from the chain | same as A | the screen does not update while stopped |
+| V4 | Fragment collects with the Fragment's lifecycle, not the view's | no step (`CoreFragment` uses the view's) | `collectOnStarted(this)` instead of `collectOnViewStarted(this)` | `flowWithLifecycle(lifecycle)` and `launchIn(lifecycleScope)` | `CollectsState` instead of `CollectsViewState` | one collector per picker view after detach and attach (`subscriptionCount`) |
+| V5 | Fragment keeps its binding after its view is destroyed | no step (`CoreFragment` clears it) | no step (binding is a local) | no step (delegate clears it) | drop `_binding = null` | no `ViewBinding` reachable from the detached Fragment |
+| V6 | Forget to mark the error as shown | drop the `viewModel::errorShown` argument | drop `viewModel.errorShown()` | drop `viewModel.errorShown()` | drop `viewModel.errorShown()` | the error does not show again after rotation |
+| V7 | Steps in the wrong order: `installSplashScreen()` after `super.onCreate` | same edit in all four (Splash is identical in every version) | | | | the app reaches Home |
+| V8 | A screen's `onCreate` skips `super.onCreate` | Card details gains an `onCreate` override without `super` (it had none) | drop `super.onCreate(...)` | drop `super.onCreate(...)` | drop `super.onCreate(...)` | Card details opens |
+| V9 | Forget "screen opened" analytics | drop the `analyticsName` override | drop the `screenOpened(...)` call | drop the `addObserver(LogScreenOpened(...))` line | drop the `trackOpened(...)` call | "opened:card_details" logged once |
+
+#### M3 protocol, Compose track (fixed 2026-12-10, before any mutation was run)
+
+Same checks and order as the View track. Compose has no binding or
+Fragment, so its list covers the steps a Compose screen can get wrong. All
+edits are on Card details unless noted. Tests use the Compose UI test rule on
+`MainActivity` and reach the same shared singletons through a Hilt entry
+point in `:compose:common`.
+
+| # | Mutation | A | B | C | D | Test that shows it |
+|---|---|---|---|---|---|---|
+| K1 | Collect state without lifecycle awareness | no step (`AppScreen` collects) | `collectAsState()` instead of `collectAsStateWithLifecycle()` | same as B | same as B | no collector on the ViewModel's state while the app is stopped (`subscriptionCount`) |
+| K2 | Forget to show errors | no step (`AppScreen` default) | drop `snackbar.ErrorEffect(...)` | drop `ErrorSnackbarEffect(...)` | drop `ErrorSnackbarEffect(...)` | the error appears |
+| K3 | Forget to mark the error as shown | no step (`AppScreen` calls it) | leave out `onShown` | leave out `onShown` | leave out `onShown` | the error does not show again after rotation |
+| K4 | Forget the loading indicator | no step (`AppScreen` draws it) | drop `LoadingIndicator(...)` | `Box` instead of `LoadingBox` | drop `LoadingIndicator(...)` | a progress indicator shows while loading |
+| K5 | Forget "screen opened" analytics | leave out the `analytics, "card_details"` arguments | drop `analytics.screenOpened(...)` | drop `TrackScreenOpened(...)` | drop `trackOpened()` | "opened:card_details" logged once |
+| K6 | A screen writes loading state directly | `uiState` is read-only | `uiState` is read-only | `status` is read-only | `viewModel.statusFlow.value = Status(isLoading = true)` | the screen stops showing loading after the data arrives |
+| K7 | Forget to provide a value the screens read | no step | no step | drop `CompositionLocalProvider(LocalAnalytics provides analytics)` in `MainActivity` | no step | the app opens |
+| K8 | `installSplashScreen()` after `super.onCreate` | same edit in all four `MainActivity` classes | | | | the app reaches Home |
+
+For K3, B, C and D take `onShown` as a required parameter, so leaving it
+out is expected to fail to compile; the run records what actually happens.
+For K6, A, B and C expose read-only state, so the edit is expected to fail
+to compile; the run records the compiler's message.
+
 ### M4. Compatibility
 
 For Hilt (`@AndroidEntryPoint`), Fragments, edge-to-edge, splash screen and

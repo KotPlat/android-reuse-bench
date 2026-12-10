@@ -145,6 +145,58 @@ Ripple effects and order dependencies:
   starts loading later would log "ready" too early. This is the same in
   every version.
 
+## M3. Safety, View track
+
+Protocol in SPEC.md ("M3 protocol, View track"). Each mistake was applied
+alone; the first check that caught it is the result. Every test passes on
+the unmutated code in all four versions. Driver:
+`scripts/m3-views-mutations.py`; raw output: `findings/m3-views-raw.tsv`.
+Emulator: Pixel 3a AVD, Android 14 (API 34).
+
+| # | Mistake | A: base class | B: extensions | C: composition | D: mixins |
+|---|---|---|---|---|---|
+| V1 | Forget to set the content | no step | compile error | silent bug | silent bug |
+| V2 | Forget to collect state | silent bug | silent bug | silent bug | silent bug |
+| V3 | Collect without lifecycle safety | silent bug | silent bug | silent bug | silent bug |
+| V4 | Fragment collects with the Fragment's lifecycle | no step | silent bug | silent bug | silent bug |
+| V5 | Fragment keeps its binding after its view dies | no step | no step | no step | silent bug |
+| V6 | Forget to mark the error as shown | silent bug | silent bug | silent bug | silent bug |
+| V7 | `installSplashScreen()` after `super.onCreate` | no visible harm | no visible harm | crash at runtime | no visible harm |
+| V8 | `onCreate` skips `super.onCreate` | lint warning | lint warning | lint warning | lint warning |
+| V9 | Forget "screen opened" analytics | silent bug | silent bug | silent bug | silent bug |
+
+What each silent bug looked like in its test:
+
+- V1 (C, D), V2: Card details never shows the balance.
+- V3: the stopped screen updated (`EGP 12,500.00` became `EGP 12,499.00`).
+- V4: 3 collectors on `TransferViewModel.uiState` after the picker's view was
+  recreated, instead of 2: the old one keeps running.
+- V5: the detached Fragment still holds `_binding`.
+- V6: the error Snackbar shows again after rotation.
+- V9: "opened:card_details" logged 0 times instead of 1.
+
+Notes:
+
+- V1, B: `Unresolved reference 'binding'`, because B gets the binding from
+  the call it forgot.
+- V7: the Splash code is identical in all four. Only C crashes, inside its
+  app-wide `EdgeToEdgeCallbacks` (finding 006).
+- V8: Lint catches it in all four, through `CoreActivity` in A. At runtime A
+  fails with `SuperNotCalledException`; B, C and D fail earlier, on the first
+  Hilt-injected field (finding 007).
+- "No step" means the version gives the screen nothing to forget: shared
+  code does it (A: V1, V4, V5; C: V5) or there is nothing to do (B: V5).
+- V3 and V6 are the same mistake in every version, and all four miss them.
+
+Totals per version (9 mistakes):
+
+| | No step | Compile error | Lint warning | Crash | Silent bug | No visible harm |
+|---|---|---|---|---|---|---|
+| A: base class | 3 | 0 | 1 | 0 | 4 | 1 |
+| B: extensions | 1 | 1 | 1 | 0 | 5 | 1 |
+| C: composition | 1 | 0 | 1 | 1 | 6 | 0 |
+| D: mixins | 0 | 0 | 1 | 0 | 7 | 1 |
+
 ## M4. Compatibility (so far)
 
 | Finding | Approach | Result |
@@ -199,5 +251,5 @@ Each Compose version had the same kind of review. Changes applied:
 
 ## Not measured yet
 
-M3 safety, the rest of M4, M5
+M3 for the Compose track, the rest of M4, M5
 testability, M6 build cost, M7 runtime.
