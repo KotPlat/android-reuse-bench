@@ -6,3 +6,4 @@ import kotlinx.serialization.Serializable
 @Serializable data class CardDetailsRoute(val cardId: String)
 @Serializable data object TransferRoute
 @Serializable data object SettingsRoute
+@Serializable data object ReceiptsRoute

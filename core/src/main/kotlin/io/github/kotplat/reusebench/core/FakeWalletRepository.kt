@@ -18,7 +18,14 @@ class FakeWalletRepository(
         Card("c3", "Post Office", "3305", 5_000),
     )
 
+    private val receipts = mutableListOf(
+        Receipt("r1", "01012345678", 25_000),
+        Receipt("r2", "01198765432", 4_050),
+    )
+
     override suspend fun cards(): List<Card> = call { cards.toList() }
+
+    override suspend fun receipts(): List<Receipt> = call { receipts.toList() }
 
     override suspend fun card(id: String): Card =
         call { cards.first { it.id == id } }
@@ -28,6 +35,7 @@ class FakeWalletRepository(
         val from = cards[index]
         check(from.balanceCents >= amountCents) { "Not enough balance" }
         cards[index] = from.copy(balanceCents = from.balanceCents - amountCents)
+        receipts += Receipt("r${receipts.size + 1}", toPhone, amountCents)
     }
 
     private suspend fun <T> call(block: () -> T): T {
