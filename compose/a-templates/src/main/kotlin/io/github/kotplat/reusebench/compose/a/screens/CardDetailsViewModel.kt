@@ -26,7 +26,9 @@ class CardDetailsViewModel @Inject constructor(
 
     private val cardId = savedStateHandle.toRoute<CardDetailsRoute>().cardId
 
-    init {
+    init { load() }
+
+    fun load() {
         launchLoading {
             val card = repository.card(cardId)
             setState { copy(card = card) }

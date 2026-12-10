@@ -36,6 +36,11 @@ class CardDetailsViewModel @Inject constructor(
     init {
         // A ViewModel outlives rotation, so this logs once per screen.
         analytics.screenOpened("card_details")
+        load()
+    }
+
+    fun load() {
+        _uiState.update { it.copy(isLoading = true, errorMessage = null) }
         launchCatching(onError = { e -> _uiState.update { it.copy(isLoading = false, errorMessage = e.message) } }) {
             val card = repository.card(cardId)
             _uiState.update { it.copy(isLoading = false, card = card) }

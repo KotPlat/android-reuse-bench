@@ -35,6 +35,10 @@ class CardDetailsViewModel @Inject constructor(
 
     init {
         trackOpened()
+        load()
+    }
+
+    fun load() {
         viewModelScope.launch { withStatus { _card.value = repository.card(cardId) } }
     }
 }

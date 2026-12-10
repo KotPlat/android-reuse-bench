@@ -27,7 +27,9 @@ class CardDetailsViewModel @Inject constructor(
     private val _card = MutableStateFlow<Card?>(null)
     val card: StateFlow<Card?> = _card.asStateFlow()
 
-    init {
+    init { load() }
+
+    fun load() {
         viewModelScope.launch { track { _card.value = repository.card(cardId) } }
     }
 }
