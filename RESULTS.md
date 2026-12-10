@@ -197,6 +197,58 @@ Totals per version (9 mistakes):
 | C: composition | 1 | 0 | 1 | 1 | 6 | 0 |
 | D: mixins | 0 | 0 | 1 | 0 | 7 | 1 |
 
+## M3. Safety, Compose track
+
+Protocol in SPEC.md ("M3 protocol, Compose track"). Same rules as the View
+track. Every test passes on the unmutated code in all four versions. Driver:
+`scripts/m3-compose-mutations.py`; raw output: `findings/m3-compose-raw.tsv`.
+
+| # | Mistake | A: templates | B: extensions | C: composition | D: mixins |
+|---|---|---|---|---|---|
+| K1 | Collect state without lifecycle awareness | no step | silent bug | silent bug | silent bug |
+| K2 | Forget to show errors | no step | silent bug | silent bug | silent bug |
+| K3 | Forget to mark the error as shown | no step | compile error | compile error | compile error |
+| K4 | Forget the loading indicator | no step | silent bug | silent bug | silent bug |
+| K5 | Forget "screen opened" analytics | silent bug | silent bug | silent bug | silent bug |
+| K6 | The screen writes loading state itself | compile error | compile error | compile error | silent bug |
+| K7 | Forget to provide a value the screens read | no step | no step | crash at runtime | no step |
+| K8 | `installSplashScreen()` after `super.onCreate` | no visible harm | no visible harm | no visible harm | no visible harm |
+
+What each result looked like:
+
+- K1: collectors still on Card details' state while the app was stopped:
+  B 1, C 2, D 2 (C and D collect two flows), instead of 0.
+- K2: the error never appears. K4: no progress indicator while loading.
+- K3: `No value passed for parameter 'onShown'.` in B, C and D: their error
+  helpers take `onShown` with no default. (In the View track, A's
+  `renderError` has a default `{}` and the same mistake compiled.)
+- K5: "opened:card_details" logged 0 times instead of 1. In A the mistake is
+  leaving out the `analytics, "card_details"` arguments to `BaseViewModel`,
+  which are optional.
+- K6: A, B and C expose read-only state, so the write fails with
+  `'val' cannot be reassigned.` D's `statusFlow` is a `MutableStateFlow`
+  that the `ShowsStatus` mixin needs public (finding 004: interface members
+  cannot be `protected` or `internal`); the screen stays on loading after the
+  card arrives.
+- K7: `IllegalStateException: No Analytics provided`, thrown while composing
+  Card details (`TrackScreenOpened` reads `LocalAnalytics`). Home opens
+  first and does not read it. The Compose test rule reports an exception
+  from composition as a test failure; the raw driver output labelled it a
+  silent bug and this table records it as a crash.
+- K8: no visible harm in any version; Compose has no Activity-wide callback
+  like View C's (finding 006).
+
+Totals per version (8 mistakes):
+
+| | No step | Compile error | Lint warning | Crash | Silent bug | No visible harm |
+|---|---|---|---|---|---|---|
+| A: templates | 5 | 1 | 0 | 0 | 1 | 1 |
+| B: extensions | 1 | 2 | 0 | 0 | 4 | 1 |
+| C: composition | 0 | 2 | 0 | 1 | 4 | 1 |
+| D: mixins | 1 | 1 | 0 | 0 | 5 | 1 |
+
+Lint added no new issue for any Compose mistake.
+
 ## M4. Compatibility (so far)
 
 | Finding | Approach | Result |
@@ -251,5 +303,5 @@ Each Compose version had the same kind of review. Changes applied:
 
 ## Not measured yet
 
-M3 for the Compose track, the rest of M4, M5
+the rest of M4, M5
 testability, M6 build cost, M7 runtime.

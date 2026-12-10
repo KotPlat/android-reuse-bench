@@ -1,0 +1,25 @@
+K1	b	silent bug	java.lang.AssertionError: collectors on Card details state while stopped expected:<0> but was:<1>
+K1	c	silent bug	java.lang.AssertionError: collectors on Card details state while stopped expected:<0> but was:<2>
+K1	d	silent bug	java.lang.AssertionError: collectors on Card details state while stopped expected:<0> but was:<2>
+K2	b	silent bug	java.lang.AssertionError: error never shown
+K2	c	silent bug	java.lang.AssertionError: error never shown
+K2	d	silent bug	java.lang.AssertionError: error never shown
+K3	b	compile error	e: file:///Users/ahmednobi/work/android-reuse-bench/compose/b-extensions/src/main/kotlin/io/github/kotplat/reusebench/compose/b/screens/CardDetailsScreen.kt:30:14 No value passed for parameter 'onShown'.
+K3	c	compile error	e: file:///Users/ahmednobi/work/android-reuse-bench/compose/c-composition/src/main/kotlin/io/github/kotplat/reusebench/compose/c/screens/CardDetailsScreen.kt:32:5 No value passed for parameter 'onShown'.
+K3	d	compile error	e: file:///Users/ahmednobi/work/android-reuse-bench/compose/d-mixins/src/main/kotlin/io/github/kotplat/reusebench/compose/d/screens/CardDetailsScreen.kt:33:9 No value passed for parameter 'onShown'.
+K4	b	silent bug	java.lang.AssertionError: no progress indicator while loading
+K4	c	silent bug	java.lang.AssertionError: no progress indicator while loading
+K4	d	silent bug	java.lang.AssertionError: no progress indicator while loading
+K5	a	silent bug	java.lang.AssertionError: expected:<1> but was:<0>
+K5	b	silent bug	java.lang.AssertionError: expected:<1> but was:<0>
+K5	c	silent bug	java.lang.AssertionError: expected:<1> but was:<0>
+K5	d	silent bug	java.lang.AssertionError: expected:<1> but was:<0>
+K6	a	compile error	e: file:///Users/ahmednobi/work/android-reuse-bench/compose/a-templates/src/main/kotlin/io/github/kotplat/reusebench/compose/a/screens/CardDetailsScreen.kt:14:80 'val' cannot be reassigned.
+K6	b	compile error	e: file:///Users/ahmednobi/work/android-reuse-bench/compose/b-extensions/src/main/kotlin/io/github/kotplat/reusebench/compose/b/screens/CardDetailsScreen.kt:32:76 'val' cannot be reassigned.
+K6	c	compile error	e: file:///Users/ahmednobi/work/android-reuse-bench/compose/c-composition/src/main/kotlin/io/github/kotplat/reusebench/compose/c/screens/CardDetailsScreen.kt:35:63 'val' cannot be reassigned.
+K6	d	silent bug	java.lang.AssertionError: still loading after the data arrived
+K7	c	crash at runtime	java.lang.IllegalStateException: No Analytics provided
+K8	a	no visible harm	
+K8	b	no visible harm	
+K8	c	no visible harm	
+K8	d	no visible harm	
