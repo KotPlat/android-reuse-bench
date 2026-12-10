@@ -1,6 +1,9 @@
 package io.github.kotplat.reusebench.compose.d.reuse
 
 import io.github.kotplat.reusebench.core.Analytics
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 
 /**
  * ViewModels that log "screen opened". Call [trackOpened] from init: a
@@ -13,4 +16,13 @@ interface TracksScreen {
     val analyticsName: String
 
     fun trackOpened() = analytics.screenOpened(analyticsName)
+
+    /**
+     * Logs "screen ready" once, when loading first finishes. Launch it from
+     * init after loading has started. Screens with nothing to load pass no status.
+     */
+    suspend fun trackReady(status: Flow<Status> = flowOf(Status())) {
+        status.first { !it.isLoading }
+        analytics.screenReady(analyticsName)
+    }
 }

@@ -3,6 +3,7 @@ package io.github.kotplat.reusebench.compose.b.screens
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.kotplat.reusebench.compose.b.reuse.launchCatching
+import io.github.kotplat.reusebench.compose.b.reuse.logReadyWhenLoaded
 import io.github.kotplat.reusebench.core.Analytics
 import io.github.kotplat.reusebench.core.Receipt
 import io.github.kotplat.reusebench.core.WalletRepository
@@ -10,6 +11,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 
 data class ReceiptsState(
@@ -33,6 +35,7 @@ class ReceiptsViewModel @Inject constructor(
             val receipts = repository.receipts()
             _uiState.update { it.copy(isLoading = false, receipts = receipts) }
         }
+        logReadyWhenLoaded(analytics, "receipts", uiState.map { it.isLoading })
     }
 
     fun errorShown() = _uiState.update { it.copy(errorMessage = null) }

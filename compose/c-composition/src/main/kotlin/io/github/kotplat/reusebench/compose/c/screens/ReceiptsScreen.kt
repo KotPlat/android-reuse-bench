@@ -17,6 +17,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.kotplat.reusebench.compose.c.reuse.ErrorSnackbarEffect
 import io.github.kotplat.reusebench.compose.c.reuse.LoadingBox
 import io.github.kotplat.reusebench.compose.c.reuse.TrackScreenOpened
+import io.github.kotplat.reusebench.compose.c.reuse.TrackScreenReady
 import io.github.kotplat.reusebench.compose.common.R
 import io.github.kotplat.reusebench.compose.common.ui.BackButton
 import io.github.kotplat.reusebench.compose.common.ui.ReceiptList
@@ -29,6 +30,7 @@ fun ReceiptsScreen(onBack: () -> Unit, viewModel: ReceiptsViewModel = hiltViewMo
     val snackbar = remember { SnackbarHostState() }
 
     TrackScreenOpened("receipts")
+    TrackScreenReady("receipts", status.isLoading)
     ErrorSnackbarEffect(status.errorMessage, snackbar, onShown = viewModel::errorShown)
 
     Scaffold(

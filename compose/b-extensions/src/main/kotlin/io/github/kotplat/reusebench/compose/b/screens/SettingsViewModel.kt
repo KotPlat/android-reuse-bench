@@ -8,5 +8,8 @@ import javax.inject.Inject
 /** Nothing to load: it exists so "screen opened" logs once per visit, like the other screens. */
 @HiltViewModel
 class SettingsViewModel @Inject constructor(analytics: Analytics) : ViewModel() {
-    init { analytics.screenOpened("settings") }
+    init {
+        analytics.screenOpened("settings")
+        analytics.screenReady("settings") // nothing to load
+    }
 }

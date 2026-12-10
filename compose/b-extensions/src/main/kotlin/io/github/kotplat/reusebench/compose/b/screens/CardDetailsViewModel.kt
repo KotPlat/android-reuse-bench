@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.navigation.toRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.kotplat.reusebench.compose.b.reuse.launchCatching
+import io.github.kotplat.reusebench.compose.b.reuse.logReadyWhenLoaded
 import io.github.kotplat.reusebench.compose.common.CardDetailsRoute
 import io.github.kotplat.reusebench.core.Analytics
 import io.github.kotplat.reusebench.core.Card
@@ -13,6 +14,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 
 data class CardDetailsState(
@@ -37,6 +39,7 @@ class CardDetailsViewModel @Inject constructor(
         // A ViewModel outlives rotation, so this logs once per screen.
         analytics.screenOpened("card_details")
         load()
+        logReadyWhenLoaded(analytics, "card_details", uiState.map { it.isLoading })
     }
 
     fun load() {

@@ -30,5 +30,6 @@ class ReceiptsViewModel @Inject constructor(
     init {
         trackOpened()
         viewModelScope.launch { withStatus { _receipts.value = repository.receipts() } }
+        viewModelScope.launch { trackReady(status) }
     }
 }

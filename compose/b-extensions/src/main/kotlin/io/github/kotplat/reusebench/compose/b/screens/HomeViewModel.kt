@@ -3,6 +3,7 @@ package io.github.kotplat.reusebench.compose.b.screens
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.kotplat.reusebench.compose.b.reuse.launchCatching
+import io.github.kotplat.reusebench.compose.b.reuse.logReadyWhenLoaded
 import io.github.kotplat.reusebench.core.Analytics
 import io.github.kotplat.reusebench.core.Card
 import io.github.kotplat.reusebench.core.WalletRepository
@@ -10,6 +11,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 
 data class HomeState(
@@ -30,6 +32,7 @@ class HomeViewModel @Inject constructor(
     init {
         analytics.screenOpened("home")
         load()
+        logReadyWhenLoaded(analytics, "home", uiState.map { it.isLoading })
     }
 
     fun load() {

@@ -13,6 +13,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.kotplat.reusebench.compose.c.reuse.LoadingBox
 import io.github.kotplat.reusebench.compose.c.reuse.TrackScreenOpened
+import io.github.kotplat.reusebench.compose.c.reuse.TrackScreenReady
 import io.github.kotplat.reusebench.compose.common.R
 import io.github.kotplat.reusebench.compose.common.ui.BackButton
 import io.github.kotplat.reusebench.compose.common.ui.CardDetailsContent
@@ -25,6 +26,7 @@ fun CardDetailsScreen(onBack: () -> Unit, viewModel: CardDetailsViewModel = hilt
     val card by viewModel.card.collectAsStateWithLifecycle()
 
     TrackScreenOpened("card_details")
+    TrackScreenReady("card_details", status.isLoading)
 
     Scaffold(
         topBar = {

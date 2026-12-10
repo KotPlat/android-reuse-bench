@@ -26,8 +26,8 @@ interface ScreenState {
  */
 abstract class BaseViewModel<S : ScreenState, E>(
     initialState: S,
-    analytics: Analytics? = null,
-    analyticsName: String? = null,
+    private val analytics: Analytics? = null,
+    private val analyticsName: String? = null,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(initialState)
@@ -63,6 +63,15 @@ abstract class BaseViewModel<S : ScreenState, E>(
         } catch (e: Exception) {
             setState { withStatus(isLoading = false, errorMessage = e.message) }
         }
+    }
+
+    private var readyLogged = false
+
+    /** AppScreen calls this on every state that is not loading; logs "screen ready" once per screen. */
+    fun onNotLoading() {
+        if (readyLogged) return
+        readyLogged = true
+        if (analytics != null && analyticsName != null) analytics.screenReady(analyticsName)
     }
 
     /** The UI calls this once it has shown the error, so it is not shown again. */

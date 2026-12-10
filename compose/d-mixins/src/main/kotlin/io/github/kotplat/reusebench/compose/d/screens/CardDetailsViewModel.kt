@@ -36,6 +36,7 @@ class CardDetailsViewModel @Inject constructor(
     init {
         trackOpened()
         load()
+        viewModelScope.launch { trackReady(status) }
     }
 
     fun load() {

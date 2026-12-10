@@ -70,6 +70,10 @@ fun <S : ScreenState, E> AppScreen(
         }
     }
 
+    LaunchedEffect(state.isLoading) {
+        if (!state.isLoading) viewModel.onNotLoading()
+    }
+
     val error = state.errorMessage
     if (errorContent == null && error != null) {
         LaunchedEffect(error) {

@@ -13,6 +13,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.kotplat.reusebench.compose.c.reuse.LoadingBox
 import io.github.kotplat.reusebench.compose.c.reuse.TrackScreenOpened
+import io.github.kotplat.reusebench.compose.c.reuse.TrackScreenReady
 import io.github.kotplat.reusebench.compose.common.R
 import io.github.kotplat.reusebench.compose.common.ui.CardList
 import io.github.kotplat.reusebench.compose.common.ui.FullScreenError
@@ -31,6 +32,7 @@ fun HomeScreen(
     val status by viewModel.status.collectAsStateWithLifecycle()
     val cards by viewModel.cards.collectAsStateWithLifecycle()
     TrackScreenOpened("home")
+    TrackScreenReady("home", status.isLoading)
     Scaffold(
         topBar = { TopAppBar(title = { Text(stringResource(R.string.home_title)) }) },
         bottomBar = { HomeActions(onTransfer, onSettings, onReceipts = onReceipts) },

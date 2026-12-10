@@ -55,6 +55,7 @@ class TransferViewModel @Inject constructor(
                 _form.update { it.copy(cards = cards, selectedCardId = cards.firstOrNull()?.id) }
             }
         }
+        viewModelScope.launch { trackReady(status) }
     }
 
     fun onCardSelected(cardId: String) = _form.update { it.copy(selectedCardId = cardId) }

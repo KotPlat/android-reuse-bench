@@ -22,6 +22,7 @@ import io.github.kotplat.reusebench.compose.c.reuse.ErrorSnackbarEffect
 import io.github.kotplat.reusebench.compose.c.reuse.EventEffect
 import io.github.kotplat.reusebench.compose.c.reuse.LoadingBox
 import io.github.kotplat.reusebench.compose.c.reuse.TrackScreenOpened
+import io.github.kotplat.reusebench.compose.c.reuse.TrackScreenReady
 import io.github.kotplat.reusebench.compose.common.R
 import io.github.kotplat.reusebench.compose.common.ui.BackButton
 import io.github.kotplat.reusebench.compose.common.ui.CardPickerSheet
@@ -40,6 +41,7 @@ fun TransferScreen(onBack: () -> Unit, viewModel: TransferViewModel = hiltViewMo
     var picking by rememberSaveable { mutableStateOf(false) }
 
     TrackScreenOpened("transfer")
+    TrackScreenReady("transfer", status.isLoading)
     ErrorSnackbarEffect(status.errorMessage, snackbar, onShown = viewModel::errorShown)
     EventEffect(viewModel.events) { event ->
         when (event) {

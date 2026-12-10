@@ -3,6 +3,7 @@ package io.github.kotplat.reusebench.compose.b.screens
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.kotplat.reusebench.compose.b.reuse.launchCatching
+import io.github.kotplat.reusebench.compose.b.reuse.logReadyWhenLoaded
 import io.github.kotplat.reusebench.core.Analytics
 import io.github.kotplat.reusebench.core.Card
 import io.github.kotplat.reusebench.core.TransferError
@@ -15,6 +16,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 
@@ -53,6 +55,7 @@ class TransferViewModel @Inject constructor(
             val cards = repository.cards()
             _uiState.update { it.copy(isLoading = false, cards = cards, selectedCardId = cards.firstOrNull()?.id) }
         }
+        logReadyWhenLoaded(analytics, "transfer", uiState.map { it.isLoading })
     }
 
     fun onCardSelected(cardId: String) = _uiState.update { it.copy(selectedCardId = cardId) }

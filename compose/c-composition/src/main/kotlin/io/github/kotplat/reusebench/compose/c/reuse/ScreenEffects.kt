@@ -37,6 +37,19 @@ fun TrackScreenOpened(screen: String) {
     }
 }
 
+/** Logs "screen ready" once, the first time [isLoading] is false; not again after rotation. */
+@Composable
+fun TrackScreenReady(screen: String, isLoading: Boolean) {
+    val analytics = LocalAnalytics.current
+    var logged by rememberSaveable(screen) { mutableStateOf(false) }
+    LaunchedEffect(screen, isLoading) {
+        if (!isLoading && !logged) {
+            analytics.screenReady(screen)
+            logged = true
+        }
+    }
+}
+
 /** The app's default error: a Snackbar, shown once, then [onShown] clears it. */
 @Composable
 fun ErrorSnackbarEffect(message: String?, snackbar: SnackbarHostState, onShown: () -> Unit) {
