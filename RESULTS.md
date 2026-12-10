@@ -91,6 +91,60 @@ Ripple effects and order dependencies:
 - **Change 3:** each version follows the same pattern Home already used.
   None of them needed a change outside Card details.
 
+## M2. Cost of change (Compose track)
+
+Branch `m2/compose`, one commit per change request on top of `31fea46` (the
+shared pieces: Receipt model, `ReceiptsRoute`, a `ReceiptList` composable, an
+optional Receipts button in `HomeActions`, `screenReady` in `Analytics`).
+Unlike the View track, each Compose version has its own ViewModels, so the
+Receipts ViewModel counts in change 1. Same counting as above; every commit
+builds all four apps.
+
+| Change | Module | Files | Lines (+/−) | Code lines (+/−) |
+|---|---|---|---|---|
+| 1. New Receipts screen (`aa62069`) | a-templates | 4 | +51 −1 | +37 −1 |
+| | b-extensions | 4 | +85 −1 | +52 −1 |
+| | c-composition | 4 | +75 −1 | +42 −1 |
+| | d-mixins | 4 | +82 −1 | +48 −1 |
+| 2. "Screen opened" on 3 more screens (`37730a2`) | a-templates | 4 | +34 −9 | +25 −6 |
+| | b-extensions | 4 | +24 −2 | +17 −2 |
+| | c-composition | 3 | +7 −1 | +4 −1 |
+| | d-mixins | 4 | +36 −4 | +26 −4 |
+| 3. Card details errors full screen (`6135986`) | a-templates | 2 | +11 −2 | +10 −2 |
+| | b-extensions | 2 | +10 −8 | +9 −4 |
+| | c-composition | 2 | +8 −9 | +7 −5 |
+| | d-mixins | 2 | +9 −8 | +8 −5 |
+| 4. "Screen ready" on every screen (`81bf740`) | a-templates | 2 | +15 −2 | +15 −2 |
+| | b-extensions | 6 | +36 −1 | +22 −1 |
+| | c-composition | 6 | +23 −0 | +18 −0 |
+| | d-mixins | 6 | +22 −1 | +17 −1 |
+
+Change 4 uses the same rule as the View track: once per visit, after the
+first state that is not loading; not again after rotation. A, B and D get
+"once" from the ViewModel, which outlives rotation; C gets it from
+`rememberSaveable`, as its "screen opened" already did.
+
+Ripple effects and order dependencies:
+
+- **Change 2, A, B and D:** Settings had no ViewModel, and these three log
+  analytics from the ViewModel, so Settings gained a ViewModel that loads
+  nothing (`SettingsViewModel`). In A it also moved from `AppScaffold` to
+  `AppScreen`, because only `AppScreen` takes a ViewModel. C logs from the
+  screen, so each screen added one line.
+- **Change 3, all four:** Card details loaded only from `init`, so its
+  ViewModel needed a `load()` for the retry button.
+- **Change 4, A:** `AppScreen` reports the first state that is not loading
+  to `BaseViewModel`, which logs once. No screen changed. It covers
+  Settings only because change 2 had moved Settings onto `AppScreen`, and it
+  logs only for ViewModels given an analytics name; a screen on
+  `AppScaffold` or without a name would be skipped with no warning.
+- **Change 4, D:** one more default member on `TracksScreen`, which every
+  ViewModel already had after change 2.
+- **Change 4, all four:** each relies on loading having started (in
+  ViewModel `init`) before the first state is read. A ViewModel that
+  starts loading later would log "ready" too early. This is the same in
+  every version.
+
 ## M4. Compatibility (so far)
 
 | Finding | Approach | Result |
@@ -145,5 +199,5 @@ Each Compose version had the same kind of review. Changes applied:
 
 ## Not measured yet
 
-M2 cost of change for the Compose track, M3 safety, the rest of M4, M5
+M3 safety, the rest of M4, M5
 testability, M6 build cost, M7 runtime.
