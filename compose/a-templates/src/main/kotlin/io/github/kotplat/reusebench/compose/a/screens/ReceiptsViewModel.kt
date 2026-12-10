@@ -3,6 +3,7 @@ package io.github.kotplat.reusebench.compose.a.screens
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.kotplat.reusebench.compose.a.reuse.BaseViewModel
 import io.github.kotplat.reusebench.compose.a.reuse.ScreenState
+import io.github.kotplat.reusebench.core.Analytics
 import io.github.kotplat.reusebench.core.Receipt
 import io.github.kotplat.reusebench.core.WalletRepository
 import javax.inject.Inject
@@ -16,7 +17,8 @@ data class ReceiptsState(
 @HiltViewModel
 class ReceiptsViewModel @Inject constructor(
     private val repository: WalletRepository,
-) : BaseViewModel<ReceiptsState, Nothing>(ReceiptsState()) {
+    analytics: Analytics,
+) : BaseViewModel<ReceiptsState, Nothing>(ReceiptsState(), analytics, "receipts") {
 
     init {
         launchLoading {

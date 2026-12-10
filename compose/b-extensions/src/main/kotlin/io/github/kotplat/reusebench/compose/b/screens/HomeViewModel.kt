@@ -3,6 +3,7 @@ package io.github.kotplat.reusebench.compose.b.screens
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.kotplat.reusebench.compose.b.reuse.launchCatching
+import io.github.kotplat.reusebench.core.Analytics
 import io.github.kotplat.reusebench.core.Card
 import io.github.kotplat.reusebench.core.WalletRepository
 import javax.inject.Inject
@@ -20,12 +21,16 @@ data class HomeState(
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val repository: WalletRepository,
+    analytics: Analytics,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HomeState())
     val uiState: StateFlow<HomeState> = _uiState.asStateFlow()
 
-    init { load() }
+    init {
+        analytics.screenOpened("home")
+        load()
+    }
 
     fun load() {
         _uiState.update { it.copy(isLoading = true, errorMessage = null) }

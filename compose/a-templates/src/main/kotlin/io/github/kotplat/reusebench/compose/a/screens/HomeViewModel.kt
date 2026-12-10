@@ -3,6 +3,7 @@ package io.github.kotplat.reusebench.compose.a.screens
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.kotplat.reusebench.compose.a.reuse.BaseViewModel
 import io.github.kotplat.reusebench.compose.a.reuse.ScreenState
+import io.github.kotplat.reusebench.core.Analytics
 import io.github.kotplat.reusebench.core.Card
 import io.github.kotplat.reusebench.core.WalletRepository
 import javax.inject.Inject
@@ -16,7 +17,8 @@ data class HomeState(
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val repository: WalletRepository,
-) : BaseViewModel<HomeState, Nothing>(HomeState()) {
+    analytics: Analytics,
+) : BaseViewModel<HomeState, Nothing>(HomeState(), analytics, "home") {
 
     init { load() }
 

@@ -8,16 +8,18 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.hilt.navigation.compose.hiltViewModel
 import io.github.kotplat.reusebench.compose.common.R
 import io.github.kotplat.reusebench.compose.common.ui.BackButton
 import io.github.kotplat.reusebench.compose.common.ui.SettingsContent
 
-/** No ViewModel, no loading, no analytics: the screen that does not fit. Implements no mixin. */
+/** No loading: the screen that does not fit. Implements no UI mixin. */
 object SettingsScreen {
 
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     fun Content(onBack: () -> Unit) {
+        hiltViewModel<SettingsViewModel>() // logs "screen opened"
         Scaffold(
             topBar = {
                 TopAppBar(title = { Text(stringResource(R.string.settings_title)) }, navigationIcon = { BackButton(onBack) })
