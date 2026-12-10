@@ -49,6 +49,7 @@ class TransferActivity :
 
         viewModel.uiState.collectOnStarted { state ->
             showLoading(state.isLoading)
+            trackReady(state.isLoading)
             binding.phoneLayout.error =
                 getString(R.string.invalid_phone).takeIf { state.formError == TransferError.InvalidPhone }
             binding.amountLayout.error =

@@ -7,6 +7,7 @@ import androidx.core.view.isVisible
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.kotplat.reusebench.core.Analytics
 import io.github.kotplat.reusebench.views.b.reuse.collectOnStarted
+import io.github.kotplat.reusebench.views.b.reuse.logReadyWhenLoaded
 import io.github.kotplat.reusebench.views.b.reuse.screenOpened
 import io.github.kotplat.reusebench.views.b.reuse.setContentBinding
 import io.github.kotplat.reusebench.views.b.reuse.start
@@ -40,6 +41,7 @@ class HomeActivity : AppCompatActivity() {
 
         viewModel.uiState.collectOnStarted(this) { state ->
             binding.loading.isVisible = state.isLoading
+            logReadyWhenLoaded(analytics, "home", state.isLoading)
             adapter.submitList(state.cards)
             // Home shows errors full screen instead of the default message.
             binding.errorState.isVisible = state.errorMessage != null

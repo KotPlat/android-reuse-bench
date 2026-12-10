@@ -40,6 +40,7 @@ class CardDetailsActivity :
 
         viewModel.uiState.collectOnStarted { state ->
             showLoading(state.isLoading)
+            trackReady(state.isLoading)
             state.card?.let { card ->
                 binding.bank.text = card.bank
                 binding.last4.text = "•••• ${card.last4}"

@@ -10,6 +10,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import io.github.kotplat.reusebench.core.Analytics
 import io.github.kotplat.reusebench.core.formatMoney
 import io.github.kotplat.reusebench.views.c.reuse.LogScreenOpened
+import io.github.kotplat.reusebench.views.c.reuse.LogScreenReady
 import io.github.kotplat.reusebench.views.c.reuse.ScreenFeedback
 import io.github.kotplat.reusebench.views.c.reuse.viewBinding
 import io.github.kotplat.reusebench.views.common.CardDetailsViewModel
@@ -22,6 +23,7 @@ import kotlinx.coroutines.flow.onEach
 class CardDetailsActivity : AppCompatActivity() {
 
     @Inject lateinit var analytics: Analytics
+    private val ready by lazy { LogScreenReady(this, analytics, "card_details") }
 
     private val binding by viewBinding(ActivityCardDetailsBinding::inflate)
     private val viewModel: CardDetailsViewModel by viewModels()
@@ -42,6 +44,7 @@ class CardDetailsActivity : AppCompatActivity() {
             .flowWithLifecycle(lifecycle)
             .onEach { state ->
                 feedback.showLoading(state.isLoading)
+                ready.onState(state.isLoading)
                 state.card?.let { card ->
                     binding.bank.text = card.bank
                     binding.last4.text = "•••• ${card.last4}"

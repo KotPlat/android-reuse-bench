@@ -37,6 +37,7 @@ class ReceiptsActivity : AppCompatActivity(), EdgeToEdgeScreen, CollectsState, H
 
         viewModel.uiState.collectOnStarted { state ->
             showLoading(state.isLoading)
+            trackReady(state.isLoading)
             binding.receipts.text = state.receipts.joinToString("\n") { "${formatMoney(it.amountCents)} → ${it.toPhone}" }
             state.errorMessage?.let {
                 showError(it)

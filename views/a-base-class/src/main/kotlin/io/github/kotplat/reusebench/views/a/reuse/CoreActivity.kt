@@ -42,6 +42,7 @@ abstract class CoreActivity<VB : ViewBinding>(
         if (savedInstanceState == null) analyticsName?.let(analytics::screenOpened)
         setupViews(savedInstanceState)
         observeState()
+        if (loadingView == null) markReady() // no loading: ready once set up
     }
 
     /** Required: click listeners, adapters, toolbar. */
@@ -58,6 +59,15 @@ abstract class CoreActivity<VB : ViewBinding>(
 
     protected open fun showLoading(isLoading: Boolean) {
         loadingView?.isVisible = isLoading
+        if (!isLoading) markReady()
+    }
+
+    /** Logs "screen ready" once per screen, not again after rotation. */
+    private fun markReady() {
+        if (savedStateRegistry.getSavedStateProvider(READY_KEY) != null) return
+        val loggedBefore = savedStateRegistry.consumeRestoredStateForKey(READY_KEY) != null
+        savedStateRegistry.registerSavedStateProvider(READY_KEY) { Bundle() }
+        if (!loggedBefore) analyticsName?.let(analytics::screenReady)
     }
 
     /**
@@ -77,5 +87,9 @@ abstract class CoreActivity<VB : ViewBinding>(
                 collect { action(it) }
             }
         }
+    }
+
+    private companion object {
+        const val READY_KEY = "screenReady"
     }
 }

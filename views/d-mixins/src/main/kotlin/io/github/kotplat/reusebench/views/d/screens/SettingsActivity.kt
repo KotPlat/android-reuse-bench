@@ -22,6 +22,7 @@ class SettingsActivity : AppCompatActivity(), EdgeToEdgeScreen, TracksScreen {
         super.onCreate(savedInstanceState)
         setContentEdgeToEdge(binding.root)
         trackOpened(savedInstanceState)
+        trackReady(isLoading = false)
         binding.toolbar.setNavigationOnClickListener { finish() }
     }
 }

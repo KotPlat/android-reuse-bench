@@ -13,6 +13,7 @@ import io.github.kotplat.reusebench.core.Analytics
 import io.github.kotplat.reusebench.core.TransferError
 import io.github.kotplat.reusebench.core.formatMoney
 import io.github.kotplat.reusebench.views.c.reuse.LogScreenOpened
+import io.github.kotplat.reusebench.views.c.reuse.LogScreenReady
 import io.github.kotplat.reusebench.views.c.reuse.ScreenFeedback
 import io.github.kotplat.reusebench.views.c.reuse.viewBinding
 import io.github.kotplat.reusebench.views.common.R
@@ -26,6 +27,7 @@ import kotlinx.coroutines.launch
 class TransferActivity : AppCompatActivity() {
 
     @Inject lateinit var analytics: Analytics
+    private val ready by lazy { LogScreenReady(this, analytics, "transfer") }
 
     private val binding by viewBinding(ActivityTransferBinding::inflate)
     private val viewModel: TransferViewModel by viewModels()
@@ -51,6 +53,7 @@ class TransferActivity : AppCompatActivity() {
                 launch {
                     viewModel.uiState.collect { state ->
                         feedback.showLoading(state.isLoading)
+                        ready.onState(state.isLoading)
                         binding.phoneLayout.error =
                             getString(R.string.invalid_phone).takeIf { state.formError == TransferError.InvalidPhone }
                         binding.amountLayout.error =

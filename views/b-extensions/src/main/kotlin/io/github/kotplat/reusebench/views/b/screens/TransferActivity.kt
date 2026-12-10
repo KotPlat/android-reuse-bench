@@ -11,6 +11,7 @@ import io.github.kotplat.reusebench.core.Analytics
 import io.github.kotplat.reusebench.core.TransferError
 import io.github.kotplat.reusebench.core.formatMoney
 import io.github.kotplat.reusebench.views.b.reuse.collectOnStarted
+import io.github.kotplat.reusebench.views.b.reuse.logReadyWhenLoaded
 import io.github.kotplat.reusebench.views.b.reuse.screenOpened
 import io.github.kotplat.reusebench.views.b.reuse.setContentBinding
 import io.github.kotplat.reusebench.views.b.reuse.showError
@@ -42,6 +43,7 @@ class TransferActivity : AppCompatActivity() {
 
         viewModel.uiState.collectOnStarted(this) { state ->
             binding.loading.isVisible = state.isLoading
+            logReadyWhenLoaded(analytics, "transfer", state.isLoading)
             binding.phoneLayout.error =
                 getString(R.string.invalid_phone).takeIf { state.formError == TransferError.InvalidPhone }
             binding.amountLayout.error =

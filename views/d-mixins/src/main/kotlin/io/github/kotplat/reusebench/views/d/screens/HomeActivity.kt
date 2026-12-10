@@ -51,6 +51,7 @@ class HomeActivity : AppCompatActivity(), EdgeToEdgeScreen, CollectsState, HasLo
 
         viewModel.uiState.collectOnStarted { state ->
             showLoading(state.isLoading)
+            trackReady(state.isLoading)
             adapter.submitList(state.cards)
             binding.errorState.isVisible = state.errorMessage != null
             binding.content.isVisible = state.errorMessage == null

@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.kotplat.reusebench.core.Analytics
+import io.github.kotplat.reusebench.views.b.reuse.logReadyWhenLoaded
 import io.github.kotplat.reusebench.views.b.reuse.screenOpened
 import io.github.kotplat.reusebench.views.b.reuse.setContentBinding
 import io.github.kotplat.reusebench.views.common.databinding.ActivitySettingsBinding
@@ -19,6 +20,7 @@ class SettingsActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         val binding = setContentBinding(ActivitySettingsBinding::inflate)
         analytics.screenOpened("settings", savedInstanceState)
+        logReadyWhenLoaded(analytics, "settings", isLoading = false)
         binding.toolbar.setNavigationOnClickListener { finish() }
     }
 }

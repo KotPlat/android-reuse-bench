@@ -8,6 +8,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import io.github.kotplat.reusebench.core.Analytics
 import io.github.kotplat.reusebench.core.formatMoney
 import io.github.kotplat.reusebench.views.b.reuse.collectOnStarted
+import io.github.kotplat.reusebench.views.b.reuse.logReadyWhenLoaded
 import io.github.kotplat.reusebench.views.b.reuse.screenOpened
 import io.github.kotplat.reusebench.views.b.reuse.setContentBinding
 import io.github.kotplat.reusebench.views.b.reuse.showError
@@ -31,6 +32,7 @@ class ReceiptsActivity : AppCompatActivity() {
 
         viewModel.uiState.collectOnStarted(this) { state ->
             binding.loading.isVisible = state.isLoading
+            logReadyWhenLoaded(analytics, "receipts", state.isLoading)
             binding.receipts.text = state.receipts.joinToString("\n") { "${formatMoney(it.amountCents)} → ${it.toPhone}" }
             state.errorMessage?.let {
                 binding.root.showError(it)

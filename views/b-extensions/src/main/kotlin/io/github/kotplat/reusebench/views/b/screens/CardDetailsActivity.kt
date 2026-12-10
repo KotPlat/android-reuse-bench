@@ -8,6 +8,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import io.github.kotplat.reusebench.core.Analytics
 import io.github.kotplat.reusebench.core.formatMoney
 import io.github.kotplat.reusebench.views.b.reuse.collectOnStarted
+import io.github.kotplat.reusebench.views.b.reuse.logReadyWhenLoaded
 import io.github.kotplat.reusebench.views.b.reuse.screenOpened
 import io.github.kotplat.reusebench.views.b.reuse.setContentBinding
 import io.github.kotplat.reusebench.views.common.CardDetailsViewModel
@@ -31,6 +32,7 @@ class CardDetailsActivity : AppCompatActivity() {
 
         viewModel.uiState.collectOnStarted(this) { state ->
             binding.loading.isVisible = state.isLoading
+            logReadyWhenLoaded(analytics, "card_details", state.isLoading)
             state.card?.let { card ->
                 binding.bank.text = card.bank
                 binding.last4.text = "•••• ${card.last4}"

@@ -9,6 +9,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import io.github.kotplat.reusebench.core.Analytics
 import io.github.kotplat.reusebench.core.formatMoney
 import io.github.kotplat.reusebench.views.c.reuse.LogScreenOpened
+import io.github.kotplat.reusebench.views.c.reuse.LogScreenReady
 import io.github.kotplat.reusebench.views.c.reuse.ScreenFeedback
 import io.github.kotplat.reusebench.views.c.reuse.viewBinding
 import io.github.kotplat.reusebench.views.common.ReceiptsViewModel
@@ -21,6 +22,7 @@ import kotlinx.coroutines.flow.onEach
 class ReceiptsActivity : AppCompatActivity() {
 
     @Inject lateinit var analytics: Analytics
+    private val ready by lazy { LogScreenReady(this, analytics, "receipts") }
 
     private val binding by viewBinding(ActivityReceiptsBinding::inflate)
     private val viewModel: ReceiptsViewModel by viewModels()
@@ -37,6 +39,7 @@ class ReceiptsActivity : AppCompatActivity() {
             .flowWithLifecycle(lifecycle)
             .onEach { state ->
                 feedback.showLoading(state.isLoading)
+                ready.onState(state.isLoading)
                 binding.receipts.text = state.receipts.joinToString("\n") { "${formatMoney(it.amountCents)} → ${it.toPhone}" }
                 state.errorMessage?.let {
                     feedback.showError(it)

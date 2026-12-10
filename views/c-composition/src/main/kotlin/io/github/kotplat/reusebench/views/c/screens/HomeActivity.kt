@@ -10,6 +10,7 @@ import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.kotplat.reusebench.core.Analytics
 import io.github.kotplat.reusebench.views.c.reuse.LogScreenOpened
+import io.github.kotplat.reusebench.views.c.reuse.LogScreenReady
 import io.github.kotplat.reusebench.views.c.reuse.ScreenFeedback
 import io.github.kotplat.reusebench.views.c.reuse.viewBinding
 import io.github.kotplat.reusebench.views.common.CardAdapter
@@ -24,6 +25,7 @@ import kotlinx.coroutines.flow.onEach
 class HomeActivity : AppCompatActivity() {
 
     @Inject lateinit var analytics: Analytics
+    private val ready by lazy { LogScreenReady(this, analytics, "home") }
 
     private val binding by viewBinding(ActivityHomeBinding::inflate)
     private val viewModel: HomeViewModel by viewModels()
@@ -55,6 +57,7 @@ class HomeActivity : AppCompatActivity() {
             .flowWithLifecycle(lifecycle)
             .onEach { state ->
                 feedback.showLoading(state.isLoading)
+                ready.onState(state.isLoading)
                 adapter.submitList(state.cards)
                 binding.errorState.isVisible = state.errorMessage != null
                 binding.content.isVisible = state.errorMessage == null
