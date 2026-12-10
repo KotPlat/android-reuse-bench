@@ -28,6 +28,6 @@ class CardDetailsViewModel @Inject constructor(
     val card: StateFlow<Card?> = _card.asStateFlow()
 
     init {
-        viewModelScope.launch { track { repository.card(cardId) }?.let { _card.value = it } }
+        viewModelScope.launch { track { _card.value = repository.card(cardId) } }
     }
 }

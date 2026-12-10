@@ -17,7 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.kotplat.reusebench.compose.b.reuse.LoadingIndicator
-import io.github.kotplat.reusebench.compose.b.reuse.ShowError
+import io.github.kotplat.reusebench.compose.b.reuse.ErrorEffect
 import io.github.kotplat.reusebench.compose.common.R
 import io.github.kotplat.reusebench.compose.common.ui.BackButton
 import io.github.kotplat.reusebench.compose.common.ui.CardDetailsContent
@@ -27,7 +27,7 @@ import io.github.kotplat.reusebench.compose.common.ui.CardDetailsContent
 fun CardDetailsScreen(onBack: () -> Unit, viewModel: CardDetailsViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
-    snackbar.ShowError(state.errorMessage, onShown = viewModel::errorShown)
+    snackbar.ErrorEffect(state.errorMessage, onShown = viewModel::errorShown)
 
     Scaffold(
         topBar = {

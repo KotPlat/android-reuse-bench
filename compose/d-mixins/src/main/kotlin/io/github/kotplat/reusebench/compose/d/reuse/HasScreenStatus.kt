@@ -1,5 +1,6 @@
 package io.github.kotplat.reusebench.compose.d.reuse
 
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -18,10 +19,14 @@ interface HasScreenStatus {
     /** Runs [block] with loading on; returns null and keeps the error if it fails. */
     suspend fun <T> withStatus(block: suspend () -> T): T? {
         statusFlow.value = Status(isLoading = true)
-        return runCatching { block() }.fold(
-            onSuccess = { statusFlow.value = Status(); it },
-            onFailure = { statusFlow.value = Status(errorMessage = it.message); null },
-        )
+        return try {
+            block().also { statusFlow.value = Status() }
+        } catch (e: CancellationException) {
+            throw e // never swallow cancellation
+        } catch (e: Exception) {
+            statusFlow.value = Status(errorMessage = e.message)
+            null
+        }
     }
 
     /** The UI calls this once it has shown the error, so it is not shown again. */

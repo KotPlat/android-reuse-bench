@@ -2,9 +2,9 @@
 
 Raw numbers only. How each one is measured is in [SPEC.md](SPEC.md).
 
-> **Status:** the View versions have had their fan review (below). The
-> Compose versions have not yet. Measurements still missing are listed at
-> the end.
+> **Status:** both tracks have had their fan review (below), and every
+> number here is measured after it. Measurements still missing are listed
+> at the end.
 
 ## Setup
 
@@ -37,10 +37,10 @@ Measured after the fan reviews (see "Reviews" below).
 
 | Module | Reuse code | App shell | ViewModels | Screens | Median screen | Total |
 |---|---|---|---|---|---|---|
-| a-templates | 114 | 51 | 105 | 105 | 20 | 375 |
-| b-extensions | 39 | 51 | 132 | 179 | 40.5 | 401 |
-| c-composition | 78 | 60 | 108 | 177 | 39.5 | 423 |
-| d-mixins | 33 | 51 | 119 | 202 | 45 | 405 |
+| a-templates | 122 | 51 | 105 | 105 | 20 | 383 |
+| b-extensions | 52 | 51 | 132 | 179 | 40.5 | 414 |
+| c-composition | 86 | 60 | 109 | 177 | 39.5 | 432 |
+| d-mixins | 82 | 51 | 122 | 188 | 43 | 443 |
 
 ## M4. Compatibility (so far)
 
@@ -49,8 +49,8 @@ Measured after the fan reviews (see "Reviews" below).
 | [001](findings/001-hilt-rejects-final-oncreate.md) | A | Hilt refuses a `final onCreate` in a base Activity. A keeps `onCreate` open. |
 | [002](findings/002-by-delegation-cannot-use-the-activity.md) | C | `by` interface delegation cannot pass the Activity to its delegate. C uses properties and lifecycle observers instead. |
 | [003](findings/003-by-delegation-works-in-viewmodels.md) | C (Compose) | `by` delegation works in ViewModels, where the delegate needs nothing from its owner. |
-| [004](findings/004-mixin-state-must-be-public.md) | D (Compose) | Interface members can't be `protected` or abstract `private`, so mixin state is public. |
-| [005](findings/005-compose-mixins-reach-viewmodels-only.md) | D (Compose) | Composables are functions, so mixins only reach the ViewModel. |
+| [004](findings/004-mixin-state-must-be-public.md) | D (Compose) | Interface members can't be `protected`, `internal` or abstract `private`, so mixin state is public. |
+| [005](findings/005-compose-mixins-need-screen-objects.md) | D (Compose) | Composables are functions, so mixins reach the UI only if each screen becomes an object. It compiles; it is uncommon. |
 
 ## Reviews
 
@@ -68,7 +68,33 @@ approach ("would a fan write it this way?"). Changes applied:
   gained `errorShown()` so a Snackbar error is not shown again after
   rotation.
 
+### Compose track
+
+Each Compose version had the same kind of review. Changes applied:
+
+- All four: the error Snackbar is shown first, then `errorShown()` clears
+  it. The old order cleared the error first, which removed the
+  `LaunchedEffect` from the composition and cancelled `showSnackbar`, so the
+  Snackbar was gone after about a frame (material3 `SnackbarHost.kt` clears
+  `currentSnackbarData` in a `finally`; order as in
+  developer.android.com/topic/architecture/ui-layer/events). Found by three
+  reviewers independently from source; not yet seen on a device (M3).
+- All four: the loading helpers rethrow `CancellationException` instead of
+  catching it with `runCatching`
+  (developer.android.com/kotlin/coroutines/coroutines-best-practices).
+- A, B, C, D: shared effect helpers read their callbacks through
+  `rememberUpdatedState`.
+- B: helpers renamed `EventsEffect` and `ErrorEffect` (Compose API
+  guidelines: composables are named as nouns); `LoadingIndicator` takes a
+  `modifier`.
+- C and D: data is written inside the loading call, so the screen never
+  shows "not loading, no error, no data" between the two writes.
+- D: the reviewer called the UI side a straw man (every screen copied its
+  loading, error and event code). Screens are now objects implementing UI
+  mixins `ShowsStatus` and `CollectsEvents` (finding 005).
+  `analyticsName` is a getter, and `events` is created once.
+
 ## Not measured yet
 
-Fan review of the Compose versions, M2 cost of change, M3 safety, the rest of M4, M5
+M2 cost of change, M3 safety, the rest of M4, M5
 testability, M6 build cost, M7 runtime.

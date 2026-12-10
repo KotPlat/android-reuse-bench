@@ -24,6 +24,6 @@ class HomeViewModel @Inject constructor(
     init { load() }
 
     fun load() {
-        viewModelScope.launch { track { repository.cards() }?.let { _cards.value = it } }
+        viewModelScope.launch { track { _cards.value = repository.cards() } }
     }
 }

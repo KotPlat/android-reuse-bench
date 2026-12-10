@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -39,10 +40,13 @@ fun TrackScreenOpened(screen: String) {
 /** The app's default error: a Snackbar, shown once, then [onShown] clears it. */
 @Composable
 fun ErrorSnackbarEffect(message: String?, snackbar: SnackbarHostState, onShown: () -> Unit) {
+    val currentOnShown by rememberUpdatedState(onShown)
     if (message != null) {
         LaunchedEffect(message) {
-            onShown()
+            // Show first, then clear: clearing first would cancel this effect
+            // and take the Snackbar down with it.
             snackbar.showSnackbar(message)
+            currentOnShown()
         }
     }
 }
@@ -51,8 +55,9 @@ fun ErrorSnackbarEffect(message: String?, snackbar: SnackbarHostState, onShown: 
 @Composable
 fun <T> EventEffect(events: Flow<T>, onEvent: suspend (T) -> Unit) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val currentOnEvent by rememberUpdatedState(onEvent)
     LaunchedEffect(events, lifecycle) {
-        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { events.collect { onEvent(it) } }
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { events.collect { currentOnEvent(it) } }
     }
 }
 

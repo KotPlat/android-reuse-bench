@@ -44,7 +44,8 @@ class TransferViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            track { repository.cards() }?.let { cards ->
+            track {
+                val cards = repository.cards()
                 _form.update { it.copy(cards = cards, selectedCardId = cards.firstOrNull()?.id) }
             }
         }

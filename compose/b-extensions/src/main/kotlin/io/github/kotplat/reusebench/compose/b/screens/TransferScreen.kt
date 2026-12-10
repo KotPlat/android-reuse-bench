@@ -20,9 +20,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.kotplat.reusebench.compose.b.reuse.CollectEvents
+import io.github.kotplat.reusebench.compose.b.reuse.EventsEffect
 import io.github.kotplat.reusebench.compose.b.reuse.LoadingIndicator
-import io.github.kotplat.reusebench.compose.b.reuse.ShowError
+import io.github.kotplat.reusebench.compose.b.reuse.ErrorEffect
 import io.github.kotplat.reusebench.compose.common.R
 import io.github.kotplat.reusebench.compose.common.ui.BackButton
 import io.github.kotplat.reusebench.compose.common.ui.CardPickerSheet
@@ -39,8 +39,8 @@ fun TransferScreen(onBack: () -> Unit, viewModel: TransferViewModel = hiltViewMo
     var amount by rememberSaveable { mutableStateOf("") }
     var picking by rememberSaveable { mutableStateOf(false) }
 
-    snackbar.ShowError(state.errorMessage, onShown = viewModel::errorShown)
-    viewModel.events.CollectEvents { event ->
+    snackbar.ErrorEffect(state.errorMessage, onShown = viewModel::errorShown)
+    viewModel.events.EventsEffect { event ->
         when (event) {
             is TransferEvent.Sent -> snackbar.showSnackbar(
                 context.getString(R.string.sent, formatMoney(event.amountCents), event.toPhone),

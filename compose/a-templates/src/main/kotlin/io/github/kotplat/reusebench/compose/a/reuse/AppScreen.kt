@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
@@ -61,17 +62,21 @@ fun <S : ScreenState, E> AppScreen(
     val snackbar = remember { SnackbarHostState() }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
 
+    val currentOnEffect by rememberUpdatedState(onEffect)
+
     LaunchedEffect(viewModel, lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            viewModel.effects.collect { onEffect(it, snackbar) }
+            viewModel.effects.collect { currentOnEffect(it, snackbar) }
         }
     }
 
     val error = state.errorMessage
     if (errorContent == null && error != null) {
         LaunchedEffect(error) {
-            viewModel.errorShown()
+            // Show first, then clear: clearing first would cancel this effect
+            // and take the Snackbar down with it.
             snackbar.showSnackbar(error)
+            viewModel.errorShown()
         }
     }
 

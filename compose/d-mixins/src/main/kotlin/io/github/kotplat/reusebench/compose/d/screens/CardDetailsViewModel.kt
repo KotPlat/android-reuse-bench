@@ -25,7 +25,7 @@ class CardDetailsViewModel @Inject constructor(
     override val analytics: Analytics,
 ) : ViewModel(), HasScreenStatus, TracksScreen {
 
-    override val analyticsName = "card_details"
+    override val analyticsName get() = "card_details"
     override val statusFlow = MutableStateFlow(Status())
 
     private val cardId = savedStateHandle.toRoute<CardDetailsRoute>().cardId
@@ -35,6 +35,6 @@ class CardDetailsViewModel @Inject constructor(
 
     init {
         trackOpened()
-        viewModelScope.launch { withStatus { repository.card(cardId) }?.let { _card.value = it } }
+        viewModelScope.launch { withStatus { _card.value = repository.card(cardId) } }
     }
 }

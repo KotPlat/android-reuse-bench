@@ -12,15 +12,18 @@ import io.github.kotplat.reusebench.compose.common.R
 import io.github.kotplat.reusebench.compose.common.ui.BackButton
 import io.github.kotplat.reusebench.compose.common.ui.SettingsContent
 
-/** No ViewModel, no loading, no analytics: the screen that does not fit. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun SettingsScreen(onBack: () -> Unit) {
-    Scaffold(
-        topBar = {
-            TopAppBar(title = { Text(stringResource(R.string.settings_title)) }, navigationIcon = { BackButton(onBack) })
-        },
-    ) { padding ->
-        SettingsContent(Modifier.padding(padding))
+/** No ViewModel, no loading, no analytics: the screen that does not fit. Implements no mixin. */
+object SettingsScreen {
+
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Composable
+    fun Content(onBack: () -> Unit) {
+        Scaffold(
+            topBar = {
+                TopAppBar(title = { Text(stringResource(R.string.settings_title)) }, navigationIcon = { BackButton(onBack) })
+            },
+        ) { padding ->
+            SettingsContent(Modifier.padding(padding))
+        }
     }
 }

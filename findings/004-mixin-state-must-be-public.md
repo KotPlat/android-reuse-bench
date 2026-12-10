@@ -21,6 +21,19 @@ e: Experiment.kt:6:5 Modifier 'protected' is not applicable inside 'interface'.
 e: Experiment.kt:10:5 Abstract property in interface cannot be private.
 ```
 
+`internal` is rejected too (Kotlin 2.4.21, reproduced 2026-12-10 with a probe
+interface in `:compose:d-mixins`):
+
+```
+e: Probe004.kt:4:5 Modifier 'internal' is not applicable inside 'interface'.
+```
+
+So no mixin-only design can keep the state out of the public API.
+
+Note also that `val status get() = statusFlow` hands the UI the mutable
+instance itself: its declared type is `StateFlow`, but a cast gets the
+`MutableStateFlow` back.
+
 ## What it costs approach D
 
 Every ViewModel using `HasScreenStatus` exposes a public

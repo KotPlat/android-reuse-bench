@@ -1,5 +1,6 @@
 package io.github.kotplat.reusebench.compose.c.reuse
 
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -24,10 +25,14 @@ class StatusHolder(loading: Boolean = false) : ScreenStatus {
 
     override suspend fun <T> track(block: suspend () -> T): T? {
         _status.value = Status(isLoading = true)
-        return runCatching { block() }.fold(
-            onSuccess = { _status.value = Status(); it },
-            onFailure = { _status.value = Status(errorMessage = it.message); null },
-        )
+        return try {
+            block().also { _status.value = Status() }
+        } catch (e: CancellationException) {
+            throw e // never swallow cancellation
+        } catch (e: Exception) {
+            _status.value = Status(errorMessage = e.message)
+            null
+        }
     }
 
     override fun errorShown() = _status.update { it.copy(errorMessage = null) }

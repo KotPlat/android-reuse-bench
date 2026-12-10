@@ -3,6 +3,7 @@ package io.github.kotplat.reusebench.compose.a.reuse
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.kotplat.reusebench.core.Analytics
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -54,9 +55,14 @@ abstract class BaseViewModel<S : ScreenState, E>(
     /** Runs [block] with loading on, and turns a failure into the screen's error. */
     protected fun launchLoading(block: suspend () -> Unit): Job = viewModelScope.launch {
         setState { withStatus(isLoading = true, errorMessage = null) }
-        runCatching { block() }
-            .onSuccess { setState { withStatus(isLoading = false, errorMessage = null) } }
-            .onFailure { e -> setState { withStatus(isLoading = false, errorMessage = e.message) } }
+        try {
+            block()
+            setState { withStatus(isLoading = false, errorMessage = null) }
+        } catch (e: CancellationException) {
+            throw e // never swallow cancellation
+        } catch (e: Exception) {
+            setState { withStatus(isLoading = false, errorMessage = e.message) }
+        }
     }
 
     /** The UI calls this once it has shown the error, so it is not shown again. */

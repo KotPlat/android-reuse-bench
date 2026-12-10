@@ -18,6 +18,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -38,9 +39,10 @@ class TransferViewModel @Inject constructor(
     override val analytics: Analytics,
 ) : ViewModel(), HasScreenStatus, EmitsEvents<TransferEvent>, TracksScreen {
 
-    override val analyticsName = "transfer"
+    override val analyticsName get() = "transfer"
     override val statusFlow = MutableStateFlow(Status())
     override val eventChannel = Channel<TransferEvent>(Channel.BUFFERED)
+    override val events = eventChannel.receiveAsFlow()
 
     private val _form = MutableStateFlow(TransferFormState())
     val form: StateFlow<TransferFormState> = _form.asStateFlow()
@@ -48,7 +50,8 @@ class TransferViewModel @Inject constructor(
     init {
         trackOpened()
         viewModelScope.launch {
-            withStatus { repository.cards() }?.let { cards ->
+            withStatus {
+                val cards = repository.cards()
                 _form.update { it.copy(cards = cards, selectedCardId = cards.firstOrNull()?.id) }
             }
         }

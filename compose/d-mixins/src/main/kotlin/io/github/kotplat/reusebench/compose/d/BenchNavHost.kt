@@ -18,14 +18,14 @@ fun BenchNavHost() {
     val nav = rememberNavController()
     NavHost(nav, startDestination = HomeRoute) {
         composable<HomeRoute> {
-            HomeScreen(
+            HomeScreen.Content(
                 onOpenCard = { nav.navigate(CardDetailsRoute(it.id)) },
                 onTransfer = { nav.navigate(TransferRoute) },
                 onSettings = { nav.navigate(SettingsRoute) },
             )
         }
-        composable<CardDetailsRoute> { CardDetailsScreen(onBack = nav::popBackStack) }
-        composable<TransferRoute> { TransferScreen(onBack = nav::popBackStack) }
-        composable<SettingsRoute> { SettingsScreen(onBack = nav::popBackStack) }
+        composable<CardDetailsRoute> { CardDetailsScreen.Content(onBack = nav::popBackStack) }
+        composable<TransferRoute> { TransferScreen.Content(onBack = nav::popBackStack) }
+        composable<SettingsRoute> { SettingsScreen.Content(onBack = nav::popBackStack) }
     }
 }

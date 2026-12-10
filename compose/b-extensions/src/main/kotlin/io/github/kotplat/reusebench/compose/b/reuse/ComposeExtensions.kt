@@ -5,6 +5,8 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
@@ -14,25 +16,29 @@ import kotlinx.coroutines.flow.Flow
 
 /** Collects one-off events while the screen is at least STARTED. */
 @Composable
-fun <T> Flow<T>.CollectEvents(onEvent: suspend (T) -> Unit) {
+fun <T> Flow<T>.EventsEffect(onEvent: suspend (T) -> Unit) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val currentOnEvent by rememberUpdatedState(onEvent)
     LaunchedEffect(this, lifecycle) {
-        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { collect { onEvent(it) } }
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { collect { currentOnEvent(it) } }
     }
 }
 
-/** The app's default error: a Snackbar, shown once, then [onShown] clears it. */
+/** The app's default error: a Snackbar, then [onShown] clears it. */
 @Composable
-fun SnackbarHostState.ShowError(message: String?, onShown: () -> Unit) {
+fun SnackbarHostState.ErrorEffect(message: String?, onShown: () -> Unit) {
+    val currentOnShown by rememberUpdatedState(onShown)
     if (message != null) {
         LaunchedEffect(message) {
-            onShown()
+            // Show first, then clear: clearing first would cancel this effect
+            // and take the Snackbar down with it.
             showSnackbar(message)
+            currentOnShown()
         }
     }
 }
 
 @Composable
-fun BoxScope.LoadingIndicator(isLoading: Boolean) {
-    if (isLoading) CircularProgressIndicator(Modifier.align(Alignment.Center))
+fun BoxScope.LoadingIndicator(isLoading: Boolean, modifier: Modifier = Modifier) {
+    if (isLoading) CircularProgressIndicator(Modifier.align(Alignment.Center).then(modifier))
 }
