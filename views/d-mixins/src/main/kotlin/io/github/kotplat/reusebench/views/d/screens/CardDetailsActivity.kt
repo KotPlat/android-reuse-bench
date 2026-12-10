@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.View
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.isVisible
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.kotplat.reusebench.core.Analytics
 import io.github.kotplat.reusebench.core.formatMoney
@@ -35,6 +36,7 @@ class CardDetailsActivity :
         trackOpened(savedInstanceState)
 
         binding.toolbar.setNavigationOnClickListener { finish() }
+        binding.retryButton.setOnClickListener { viewModel.load() }
 
         viewModel.uiState.collectOnStarted { state ->
             showLoading(state.isLoading)
@@ -43,10 +45,14 @@ class CardDetailsActivity :
                 binding.last4.text = "•••• ${card.last4}"
                 binding.balance.text = formatMoney(card.balanceCents)
             }
-            state.errorMessage?.let {
-                showError(it)
-                viewModel.errorShown()
-            }
+            binding.errorState.isVisible = state.errorMessage != null
+            binding.content.isVisible = state.errorMessage == null
+            state.errorMessage?.let(::showError)
         }
+    }
+
+    /** Card details overrides the default: a full-screen error with a retry button. */
+    override fun showError(message: String) {
+        binding.errorMessage.text = message
     }
 }

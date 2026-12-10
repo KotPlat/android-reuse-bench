@@ -3,6 +3,7 @@ package io.github.kotplat.reusebench.views.c.screens
 import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.isVisible
 import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
@@ -24,7 +25,10 @@ class CardDetailsActivity : AppCompatActivity() {
 
     private val binding by viewBinding(ActivityCardDetailsBinding::inflate)
     private val viewModel: CardDetailsViewModel by viewModels()
-    private val feedback by lazy { ScreenFeedback(binding.root, binding.loading) }
+    // Card details shows errors full screen instead of the default message.
+    private val feedback by lazy {
+        ScreenFeedback(binding.root, binding.loading, onError = { binding.errorMessage.text = it })
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -32,6 +36,7 @@ class CardDetailsActivity : AppCompatActivity() {
         lifecycle.addObserver(LogScreenOpened(analytics, "card_details", savedInstanceState))
 
         binding.toolbar.setNavigationOnClickListener { finish() }
+        binding.retryButton.setOnClickListener { viewModel.load() }
 
         viewModel.uiState
             .flowWithLifecycle(lifecycle)
@@ -42,10 +47,9 @@ class CardDetailsActivity : AppCompatActivity() {
                     binding.last4.text = "•••• ${card.last4}"
                     binding.balance.text = formatMoney(card.balanceCents)
                 }
-                state.errorMessage?.let {
-                    feedback.showError(it)
-                    viewModel.errorShown()
-                }
+                binding.errorState.isVisible = state.errorMessage != null
+                binding.content.isVisible = state.errorMessage == null
+                state.errorMessage?.let(feedback::showError)
             }
             .launchIn(lifecycleScope)
     }

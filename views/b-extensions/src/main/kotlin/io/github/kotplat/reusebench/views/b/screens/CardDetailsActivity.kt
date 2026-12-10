@@ -10,7 +10,6 @@ import io.github.kotplat.reusebench.core.formatMoney
 import io.github.kotplat.reusebench.views.b.reuse.collectOnStarted
 import io.github.kotplat.reusebench.views.b.reuse.screenOpened
 import io.github.kotplat.reusebench.views.b.reuse.setContentBinding
-import io.github.kotplat.reusebench.views.b.reuse.showError
 import io.github.kotplat.reusebench.views.common.CardDetailsViewModel
 import io.github.kotplat.reusebench.views.common.databinding.ActivityCardDetailsBinding
 import javax.inject.Inject
@@ -28,6 +27,7 @@ class CardDetailsActivity : AppCompatActivity() {
         analytics.screenOpened("card_details", savedInstanceState)
 
         binding.toolbar.setNavigationOnClickListener { finish() }
+        binding.retryButton.setOnClickListener { viewModel.load() }
 
         viewModel.uiState.collectOnStarted(this) { state ->
             binding.loading.isVisible = state.isLoading
@@ -36,10 +36,10 @@ class CardDetailsActivity : AppCompatActivity() {
                 binding.last4.text = "•••• ${card.last4}"
                 binding.balance.text = formatMoney(card.balanceCents)
             }
-            state.errorMessage?.let {
-                binding.root.showError(it)
-                viewModel.errorShown()
-            }
+            // Card details shows errors full screen instead of the default message.
+            binding.errorState.isVisible = state.errorMessage != null
+            binding.content.isVisible = state.errorMessage == null
+            binding.errorMessage.text = state.errorMessage
         }
     }
 }
