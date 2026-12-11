@@ -17,6 +17,7 @@
         </activity>
         <activity android:name=".screens.HomeActivity" />
         <activity android:name=".screens.CardDetailsActivity" />
+        <activity android:name=".screens.CardDetailsComposeActivity" />
         <activity android:name=".screens.TransferActivity" />
         <activity android:name=".screens.SettingsActivity" />
     </application>

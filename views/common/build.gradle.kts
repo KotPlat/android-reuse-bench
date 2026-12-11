@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
 }
@@ -8,7 +9,10 @@ android {
     namespace = "io.github.kotplat.reusebench.views.common"
     compileSdk = 37
     defaultConfig { minSdk = 26 }
-    buildFeatures { viewBinding = true }
+    buildFeatures {
+        compose = true
+        viewBinding = true
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -33,6 +37,11 @@ dependencies {
     api(libs.androidx.recyclerview)
     api(libs.material)
     api(libs.kotlinx.coroutines.core)
+    // M4: Compose content inside View screens.
+    api(platform(libs.compose.bom))
+    api(libs.compose.ui)
+    api(libs.compose.material3)
+    api(libs.lifecycle.runtime.compose)
     api(libs.hilt.android)
     ksp(libs.hilt.compiler)
 }
