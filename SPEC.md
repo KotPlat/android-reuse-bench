@@ -198,11 +198,57 @@ For Hilt (`@AndroidEntryPoint`), Fragments, edge-to-edge, splash screen and
 - Claims about tools (for example "Hilt's generated class overrides
   `onCreate`") are checked against the generated code and quoted, not assumed.
 
+#### M4 protocol (fixed 2026-12-11, before measuring)
+
+1. For Hilt, Fragments, edge-to-edge and the splash screen, the result for
+   each version comes from the versions as built for M1 to M3: does it build
+   and run without a workaround, and if not, what the workaround is (from
+   findings 001 to 007). Hilt's generated code is quoted from
+   `build/generated`, not described from memory.
+2. View track, a screen that hosts Compose content: on branch
+   `m4/compose-in-views`, each View version gets a second Card details
+   screen whose content is a `ComposeView` showing the bank, last four digits
+   and balance, with the same loading, error and "screen opened" behaviour.
+   Each version uses as much of its own shared code as works. Recorded:
+   whether it builds, whether `SafetyTest`-style checks pass (balance shown,
+   "opened" logged once), lines changed in the shared reuse code to make it
+   work, and the screen's code lines (imports not counted).
+
 ### M5. Testability
 
 - Can the shared reuse logic be tested as a plain JVM unit test?
 - Or does it need Robolectric, or an instrumented test on a device?
 - Measured: test type needed, and test run time.
+
+#### M5 protocol (fixed 2026-12-11, before measuring)
+
+The same behaviours are tested in every version of a track, each at the
+lowest level where the version's own shared code can run:
+
+1. JVM unit test: JUnit 4, kotlinx-coroutines-test and
+   `androidx.lifecycle:lifecycle-runtime-testing` (`TestLifecycleOwner`).
+   Android framework classes are the SDK stubs, with no default values.
+2. Robolectric, if the code needs a real `Activity`, `View` or `Bundle`.
+3. Instrumented test on the emulator, if Robolectric cannot run it.
+
+Behaviours, View track:
+
+- T1 "screen opened" is logged when a screen is created fresh and not when
+  it is recreated from saved state.
+- T2 state is collected only while the screen is at least STARTED.
+- T3 an error message is shown and the ViewModel is told it was shown.
+
+Behaviours, Compose track (shared code here lives mostly in ViewModels):
+
+- T1 "screen opened" is logged once per ViewModel.
+- T2 a failing load ends with `isLoading = false` and the error message set.
+- T3 marking the error as shown clears it.
+
+Each test calls the version's shared code, not the screens. Recorded per
+behaviour: the level needed, the test's code lines, and the run time of
+`testDebugUnitTest` for the module (median of 5 runs, after a warm-up,
+`--rerun` for the test task). The tests live in each module's `src/test`
+(or `src/androidTest` for level 3).
 
 ### M6. Build cost
 
@@ -212,6 +258,21 @@ For Hilt (`@AndroidEntryPoint`), Fragments, edge-to-edge, splash screen and
 - Tool: Gradle Profiler, 10 measured runs after 3 warm-ups, reporting median
   and spread. Build cache off for the clean build.
 
+#### M6 protocol (fixed 2026-12-11, before measuring)
+
+`scripts/m6-build.scenarios`, run with
+`gradle-profiler --benchmark --scenario-file scripts/m6-build.scenarios`,
+with Android Studio and the emulator closed and nothing else running. For
+each of the eight apps:
+
+- clean `assembleDebug`, build cache off, 3 warm-ups and 10 measured runs;
+- incremental `assembleDebug` after an ABI-compatible change to one screen
+  (Card details) and, separately, to the shared reuse code (a new private
+  function added in each run), same counts.
+
+Recompiled classes for the shared-code change come from the Kotlin build
+report (`kotlin.build.report.output=file`) of one extra run.
+
 ### M7. Runtime
 
 - Cold startup time to the Home screen: Macrobenchmark, `StartupMode.COLD`,
@@ -220,6 +281,23 @@ For Hilt (`@AndroidEntryPoint`), Fragments, edge-to-edge, splash screen and
 - Compose only: Compose compiler stability reports, to see whether an approach
   makes state classes unstable.
 - A tie is a valid result and is reported as one.
+
+#### M7 protocol (fixed 2026-12-11, before measuring)
+
+- Every app gets the same `release` setup: R8 on (`isMinifyEnabled`,
+  `isShrinkResources`), the default optimize ProGuard file and no app rules
+  beyond those Hilt and AndroidX ship, signed with the debug key so it can
+  be installed.
+- APK size and dex references: `apkanalyzer apk file-size` and
+  `apkanalyzer dex references` on each release APK.
+- Startup: changed from a physical device to the Pixel 3a API 34 emulator
+  (2026-12-11, no physical device available). One `:benchmark` module runs
+  `StartupTimingMetric`, `StartupMode.COLD`, 15 iterations, for each app's
+  `benchmark` build (a copy of `release`, profileable). Emulator timings are
+  reported with that caveat and compared only with each other.
+- Compose stability: Compose compiler reports
+  (`reportsDestination`) for the four Compose apps; recorded: classes
+  marked unstable, and composables that are restartable but not skippable.
 
 ## 6. Bias rules
 
@@ -259,3 +337,5 @@ For Hilt (`@AndroidEntryPoint`), Fragments, edge-to-edge, splash screen and
 - 2026-12-09: first draft.
 - 2026-12-09: replaced "predictions first" with "facts only": every claim
   needs a measurement from this repo or a primary source.
+- 2026-12-11: M4 to M7 protocols fixed. M7 startup runs on the emulator
+  instead of a physical device (none available); results say so.
