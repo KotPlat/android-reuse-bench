@@ -16,8 +16,25 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures { viewBinding = true }
-    testOptions { animationsDisabled = true }
+    testOptions {
+        animationsDisabled = true
+        unitTests.isIncludeAndroidResources = true // M5: Robolectric
+    }
     lint { abortOnError = false; xmlReport = true }
+    buildTypes {
+        // M7: same release setup in every app (SPEC.md, "M7 protocol").
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            signingConfig = signingConfigs.getByName("debug")
+        }
+        create("benchmark") {
+            initWith(getByName("release"))
+            matchingFallbacks += listOf("release")
+            isProfileable = true
+        }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -34,5 +51,6 @@ dependencies {
     implementation(project(":views:common"))
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
+    testImplementation(libs.bundles.unit.test)
     androidTestImplementation(libs.bundles.android.test)
 }

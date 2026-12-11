@@ -243,12 +243,17 @@ Behaviours, Compose track (shared code here lives mostly in ViewModels):
 - T1 "screen opened" is logged once per ViewModel.
 - T2 a failing load ends with `isLoading = false` and the error message set.
 - T3 marking the error as shown clears it.
+- T4 the shared error display shows the message, then reports it shown.
 
-Each test calls the version's shared code, not the screens. Recorded per
-behaviour: the level needed, the test's code lines, and the run time of
-`testDebugUnitTest` for the module (median of 5 runs, after a warm-up,
-`--rerun` for the test task). The tests live in each module's `src/test`
-(or `src/androidTest` for level 3).
+Each test calls the version's shared code, not the screens. If a version
+has no shared code for a behaviour (each screen or ViewModel does it
+itself), the result is "no shared code" and nothing is tested. Recorded per
+behaviour: the level needed and the test's code lines. Run time: JVM tests
+and Robolectric tests sit in separate classes (`JvmReuseTest`,
+`RobolectricReuseTest`); the time of each class is read from the JUnit XML
+report, median of 5 runs of `testDebugUnitTest --rerun` after one warm-up.
+The tests live in each module's `src/test` (or `src/androidTest` for
+level 3).
 
 ### M6. Build cost
 
@@ -339,3 +344,5 @@ report (`kotlin.build.report.output=file`) of one extra run.
   needs a measurement from this repo or a primary source.
 - 2026-12-11: M4 to M7 protocols fixed. M7 startup runs on the emulator
   instead of a physical device (none available); results say so.
+- 2026-12-11: M5 amended before any M5 test ran: added Compose T4, the
+  "no shared code" rule, and per-class timing from the JUnit reports.

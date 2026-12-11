@@ -1,0 +1,180 @@
+# M6 build cost (SPEC.md, "M6 protocol").
+# Run with scripts/m6-run.sh, with Android Studio and the emulator closed.
+# Shared file per version: the reuse file every screen depends on for its
+# content (Views) or its loading and error state (Compose).
+
+views_a_clean {
+  tasks = [":views:a-base-class:assembleDebug"]
+  cleanup-tasks = ["clean"]
+  gradle-args = ["--no-build-cache", "--max-workers=2"]
+  warm-ups = 3
+  iterations = 10
+}
+views_a_screen {
+  tasks = [":views:a-base-class:assembleDebug"]
+  apply-abi-compatible-change-to = "views/a-base-class/src/main/kotlin/io/github/kotplat/reusebench/views/a/screens/CardDetailsActivity.kt"
+  gradle-args = ["--max-workers=2"]
+  warm-ups = 3
+  iterations = 10
+}
+views_a_shared {
+  tasks = [":views:a-base-class:assembleDebug"]
+  apply-abi-compatible-change-to = "views/a-base-class/src/main/kotlin/io/github/kotplat/reusebench/views/a/reuse/CoreActivity.kt"
+  gradle-args = ["--max-workers=2"]
+  warm-ups = 3
+  iterations = 10
+}
+
+views_b_clean {
+  tasks = [":views:b-extensions:assembleDebug"]
+  cleanup-tasks = ["clean"]
+  gradle-args = ["--no-build-cache", "--max-workers=2"]
+  warm-ups = 3
+  iterations = 10
+}
+views_b_screen {
+  tasks = [":views:b-extensions:assembleDebug"]
+  apply-abi-compatible-change-to = "views/b-extensions/src/main/kotlin/io/github/kotplat/reusebench/views/b/screens/CardDetailsActivity.kt"
+  gradle-args = ["--max-workers=2"]
+  warm-ups = 3
+  iterations = 10
+}
+views_b_shared {
+  tasks = [":views:b-extensions:assembleDebug"]
+  apply-abi-compatible-change-to = "views/b-extensions/src/main/kotlin/io/github/kotplat/reusebench/views/b/reuse/ScreenSetup.kt"
+  gradle-args = ["--max-workers=2"]
+  warm-ups = 3
+  iterations = 10
+}
+
+views_c_clean {
+  tasks = [":views:c-composition:assembleDebug"]
+  cleanup-tasks = ["clean"]
+  gradle-args = ["--no-build-cache", "--max-workers=2"]
+  warm-ups = 3
+  iterations = 10
+}
+views_c_screen {
+  tasks = [":views:c-composition:assembleDebug"]
+  apply-abi-compatible-change-to = "views/c-composition/src/main/kotlin/io/github/kotplat/reusebench/views/c/screens/CardDetailsActivity.kt"
+  gradle-args = ["--max-workers=2"]
+  warm-ups = 3
+  iterations = 10
+}
+views_c_shared {
+  tasks = [":views:c-composition:assembleDebug"]
+  apply-abi-compatible-change-to = "views/c-composition/src/main/kotlin/io/github/kotplat/reusebench/views/c/reuse/ViewBindingDelegates.kt"
+  gradle-args = ["--max-workers=2"]
+  warm-ups = 3
+  iterations = 10
+}
+
+views_d_clean {
+  tasks = [":views:d-mixins:assembleDebug"]
+  cleanup-tasks = ["clean"]
+  gradle-args = ["--no-build-cache", "--max-workers=2"]
+  warm-ups = 3
+  iterations = 10
+}
+views_d_screen {
+  tasks = [":views:d-mixins:assembleDebug"]
+  apply-abi-compatible-change-to = "views/d-mixins/src/main/kotlin/io/github/kotplat/reusebench/views/d/screens/CardDetailsActivity.kt"
+  gradle-args = ["--max-workers=2"]
+  warm-ups = 3
+  iterations = 10
+}
+views_d_shared {
+  tasks = [":views:d-mixins:assembleDebug"]
+  apply-abi-compatible-change-to = "views/d-mixins/src/main/kotlin/io/github/kotplat/reusebench/views/d/reuse/EdgeToEdgeScreen.kt"
+  gradle-args = ["--max-workers=2"]
+  warm-ups = 3
+  iterations = 10
+}
+
+compose_a_clean {
+  tasks = [":compose:a-templates:assembleDebug"]
+  cleanup-tasks = ["clean"]
+  gradle-args = ["--no-build-cache", "--max-workers=2"]
+  warm-ups = 3
+  iterations = 10
+}
+compose_a_screen {
+  tasks = [":compose:a-templates:assembleDebug"]
+  apply-abi-compatible-change-to = "compose/a-templates/src/main/kotlin/io/github/kotplat/reusebench/compose/a/screens/CardDetailsScreen.kt"
+  gradle-args = ["--max-workers=2"]
+  warm-ups = 3
+  iterations = 10
+}
+compose_a_shared {
+  tasks = [":compose:a-templates:assembleDebug"]
+  apply-abi-compatible-change-to = "compose/a-templates/src/main/kotlin/io/github/kotplat/reusebench/compose/a/reuse/BaseViewModel.kt"
+  gradle-args = ["--max-workers=2"]
+  warm-ups = 3
+  iterations = 10
+}
+
+compose_b_clean {
+  tasks = [":compose:b-extensions:assembleDebug"]
+  cleanup-tasks = ["clean"]
+  gradle-args = ["--no-build-cache", "--max-workers=2"]
+  warm-ups = 3
+  iterations = 10
+}
+compose_b_screen {
+  tasks = [":compose:b-extensions:assembleDebug"]
+  apply-abi-compatible-change-to = "compose/b-extensions/src/main/kotlin/io/github/kotplat/reusebench/compose/b/screens/CardDetailsScreen.kt"
+  gradle-args = ["--max-workers=2"]
+  warm-ups = 3
+  iterations = 10
+}
+compose_b_shared {
+  tasks = [":compose:b-extensions:assembleDebug"]
+  apply-abi-compatible-change-to = "compose/b-extensions/src/main/kotlin/io/github/kotplat/reusebench/compose/b/reuse/ViewModelExtensions.kt"
+  gradle-args = ["--max-workers=2"]
+  warm-ups = 3
+  iterations = 10
+}
+
+compose_c_clean {
+  tasks = [":compose:c-composition:assembleDebug"]
+  cleanup-tasks = ["clean"]
+  gradle-args = ["--no-build-cache", "--max-workers=2"]
+  warm-ups = 3
+  iterations = 10
+}
+compose_c_screen {
+  tasks = [":compose:c-composition:assembleDebug"]
+  apply-abi-compatible-change-to = "compose/c-composition/src/main/kotlin/io/github/kotplat/reusebench/compose/c/screens/CardDetailsScreen.kt"
+  gradle-args = ["--max-workers=2"]
+  warm-ups = 3
+  iterations = 10
+}
+compose_c_shared {
+  tasks = [":compose:c-composition:assembleDebug"]
+  apply-abi-compatible-change-to = "compose/c-composition/src/main/kotlin/io/github/kotplat/reusebench/compose/c/reuse/ScreenStatus.kt"
+  gradle-args = ["--max-workers=2"]
+  warm-ups = 3
+  iterations = 10
+}
+
+compose_d_clean {
+  tasks = [":compose:d-mixins:assembleDebug"]
+  cleanup-tasks = ["clean"]
+  gradle-args = ["--no-build-cache", "--max-workers=2"]
+  warm-ups = 3
+  iterations = 10
+}
+compose_d_screen {
+  tasks = [":compose:d-mixins:assembleDebug"]
+  apply-abi-compatible-change-to = "compose/d-mixins/src/main/kotlin/io/github/kotplat/reusebench/compose/d/screens/CardDetailsScreen.kt"
+  gradle-args = ["--max-workers=2"]
+  warm-ups = 3
+  iterations = 10
+}
+compose_d_shared {
+  tasks = [":compose:d-mixins:assembleDebug"]
+  apply-abi-compatible-change-to = "compose/d-mixins/src/main/kotlin/io/github/kotplat/reusebench/compose/d/reuse/HasScreenStatus.kt"
+  gradle-args = ["--max-workers=2"]
+  warm-ups = 3
+  iterations = 10
+}
