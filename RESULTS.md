@@ -3,8 +3,7 @@
 Raw numbers only. How each one is measured is in [SPEC.md](SPEC.md).
 
 > **Status:** both tracks have had their fan review (below), and every
-> number here is measured after it. Measurements still missing are listed
-> at the end.
+> number here is measured after it. M1 to M7 are complete; what is left is listed under "Not measured yet".
 
 ## Setup
 
@@ -249,15 +248,210 @@ Totals per version (8 mistakes):
 
 Lint added no new issue for any Compose mistake.
 
-## M4. Compatibility (so far)
+## M4. Compatibility
 
-| Finding | Approach | Result |
+Protocol in SPEC.md ("M4 protocol").
+
+| Tool or feature | A: base class | B: extensions | C: composition | D: mixins |
+|---|---|---|---|---|
+| Hilt `@AndroidEntryPoint` | Works; `onCreate` cannot be `final` ([001](findings/001-hilt-rejects-final-oncreate.md)) | Works | Works; `by` delegation can't take the Activity ([002](findings/002-by-delegation-cannot-use-the-activity.md)) | Works |
+| Fragments | Works (`CoreFragment`) | Works | Works (binding delegate) | Works; binding cleared by hand |
+| Edge-to-edge | Works | Works | Works, for every Activity in the process | Works |
+| Splash screen | Works | Works | Works; crashes if a screen calls `installSplashScreen()` after `super.onCreate` ([006](findings/006-app-wide-callbacks-run-before-the-screen-is-ready.md)) | Works |
+| View screen with Compose content | Needs a 4-line `ComposeBinding` in the shared code | Works without changes | Works without changes | Works without changes |
+
+Compose track: Hilt works in all four. C's `by StatusHolder()` works in
+ViewModels ([003](findings/003-by-delegation-works-in-viewmodels.md)). D's
+mixin state must be public ([004](findings/004-mixin-state-must-be-public.md))
+and its screens must be objects ([005](findings/005-compose-mixins-need-screen-objects.md)).
+
+Hilt's generated class, quoted from `build/generated` (Hilt 2.61): it sits
+between `CoreActivity` and the screen, overrides `onCreate`, and injects
+fields from a context-available listener that `ComponentActivity.onCreate`
+fires ([007](findings/007-lint-catches-a-skipped-super-oncreate-in-every-version.md)):
+
+```java
+public abstract class Hilt_CardDetailsActivity<VB extends ViewBinding> extends CoreActivity<VB> implements GeneratedComponentManagerHolder {
+  ...
+  @CallSuper
+  @Override
+  protected void onCreate(Bundle savedInstanceState) {
+    super.onCreate(savedInstanceState);
+    initSavedStateHandleHolders();
+  }
+```
+
+### View screen with Compose content (branch `m4/compose-in-views`)
+
+Each View version got `CardDetailsComposeActivity`: the same card drawn by
+one shared composable (`CardDetailsCompose`, 15 lines, in `:views:common`
+like a layout), with loading, errors and "screen opened". All four pass
+`ComposeContentTest` on the emulator: balance shown, "opened:card_details"
+logged once across recreation, error shown.
+
+| | Shared code changed | Screen code lines | What the screen uses from its version |
+|---|---|---|---|
+| A: base class | +4 (`ComposeBinding`: `CoreActivity` needs a `ViewBinding`) | 14 | template, analytics, `collectOnStarted`, `renderError` |
+| B: extensions | 0 | 22 | `applySystemBarInsets`, `collectOnStarted`, `screenOpened`, `showError`; not `setContentBinding` (needs a `ViewBinding`) |
+| C: composition | 0 | 25 | edge-to-edge callbacks (no code), `LogScreenOpened`, `ScreenFeedback` |
+| D: mixins | 0 | 24 | `EdgeToEdgeScreen` (takes any `View`), `CollectsState`, `ShowsErrors`, `TracksScreen`; not `HasLoading` |
+
+Code lines: no blank lines, comments, imports or package line. In every
+version the Compose content collects its own state with
+`collectAsStateWithLifecycle()`; the version's collection helper is used
+only for errors.
+
+## M5. Testability
+
+Protocol in SPEC.md ("M5 protocol"). Tests in each app's `src/test`. All
+pass. Robolectric 4.18.1, emulating SDK 35 (Robolectric needs Java 21 to
+emulate SDK 36, and the project builds with Java 17; same in every app).
+
+Lowest level each behaviour ran at, View track:
+
+| Behaviour | A: base class | B: extensions | C: composition | D: mixins |
+|---|---|---|---|---|
+| T1 "screen opened" only when fresh | Robolectric | Robolectric | Robolectric | Robolectric |
+| T2 collect only while STARTED | Robolectric | JVM | no shared code (the AndroidX chain the screens write runs on the JVM) | JVM |
+| T3 show the error | Robolectric (also checks it reports it shown) | Robolectric | Robolectric | Robolectric |
+
+Why not the JVM, measured with a temporary JVM test:
+
+- A: the shared code runs in `CoreActivity.onCreate`. Calling it on the JVM
+  fails in the Android stubs: `Method uptimeMillis in android.os.SystemClock not mocked.`
+- B, C, D T1: the "only when fresh" check needs a non-null `Bundle`;
+  `Bundle()` fails on the JVM with the same message.
+- T3 everywhere: Snackbar needs real Views.
+
+Compose track:
+
+| Behaviour | A: base class | B: extensions | C: composition | D: mixins |
+|---|---|---|---|---|
+| T1 "screen opened" once | JVM (`BaseViewModel`) | no shared code | Robolectric (`TrackScreenOpened` is a composable) | JVM (`TracksScreen`) |
+| T2 failed load ends with the error | JVM | JVM (`launchCatching` only; each ViewModel sets its own state) | JVM (`StatusHolder`, no ViewModel needed) | JVM (`HasScreenStatus`) |
+| T3 error shown clears it | JVM | no shared code | JVM | JVM |
+| T4 error display shows, then reports shown | Robolectric (`AppScreen`) | Robolectric | Robolectric | Robolectric |
+
+Run time per test class, median of 5 runs (min to max), seconds, from the
+JUnit XML reports (`findings/m5-timing.tsv`):
+
+| | View JVM | View Robolectric | Compose JVM | Compose Robolectric |
+|---|---|---|---|---|
+| A: base class | n/a | 2.07 (2.01 to 2.20), 3 tests | 0.032 (0.031 to 0.034), 3 tests | 2.36 (2.24 to 2.71), 1 test |
+| B: extensions | 0.053 (0.050 to 0.059), 1 test | 1.54 (1.46 to 1.62), 2 tests | 0.025 (0.025 to 0.028), 1 test | 2.20 (2.15 to 2.36), 1 test |
+| C: composition | 0.055 (0.055 to 0.109), 1 test | 1.53 (1.49 to 1.62), 2 tests | 0.056 (0.055 to 0.061), 2 tests | 2.21 (2.19 to 2.31), 2 tests |
+| D: mixins | 0.057 (0.050 to 0.070), 1 test | 1.59 (1.43 to 3.07), 2 tests | 0.057 (0.054 to 0.071), 3 tests | 2.25 (2.19 to 2.32), 1 test |
+
+Most of each Robolectric time is starting the simulated Android: one test
+or three take about the same. Test code lines per test:
+`findings/m5-test-lines.tsv` (5 to 13 lines each). Setup beyond the tests:
+View A needs a test subclass of `CoreActivity` (8 lines) and a builder
+(5 lines); View D a 3-line class for `CollectsState`; Compose A a test state
+and ViewModel (5 lines); Compose D a 3-line `HasScreenStatus` holder.
+
+## M6. Build cost
+
+Gradle Profiler, `scripts/m6-build.scenarios` via `scripts/m6-run.sh`,
+2026-12-12, emulator and Android Studio closed. 3 warm-ups, 10 measured
+runs per scenario, `assembleDebug`, `--max-workers=2`, Apple silicon Mac (8 GB RAM,
+8 cores). Median in ms, min to max in brackets. Raw: `findings/m6-build.csv`.
+
+| | Clean build (no build cache) | After a change to one screen | After a change to the shared code |
+|---|---|---|---|
+| Views A: base class | 7,843 (6,834 to 8,478) | 2,069 (1,837 to 3,045) | 2,320 (2,086 to 2,661) |
+| Views B: extensions | 7,784 (6,299 to 14,536) | 1,971 (1,866 to 2,156) | 1,723 (1,635 to 1,937) |
+| Views C: composition | 7,209 (6,358 to 8,290) | 2,096 (1,964 to 2,233) | 2,048 (1,739 to 2,158) |
+| Views D: mixins | 7,619 (7,046 to 8,621) | 1,912 (1,730 to 2,192) | 1,830 (1,551 to 2,091) |
+| Compose A: base class | 7,499 (6,853 to 9,219) | 1,354 (1,260 to 1,546) | 2,131 (1,886 to 2,391) |
+| Compose B: extensions | 8,193 (7,331 to 10,438) | 1,373 (1,218 to 1,541) | 1,809 (1,637 to 2,006) |
+| Compose C: composition | 8,724 (7,850 to 10,981) | 1,396 (1,263 to 1,515) | 1,735 (1,612 to 1,902) |
+| Compose D: mixins | 8,405 (7,740 to 9,600) | 1,252 (1,141 to 1,471) | 1,718 (1,558 to 2,091) |
+
+The change is ABI-compatible (Gradle Profiler's `apply-non-abi-change-to`):
+the screen is Card details; the shared file is the one every screen uses for
+its content (Views: `CoreActivity.kt`, `ScreenSetup.kt`,
+`ViewBindingDelegates.kt`, `EdgeToEdgeScreen.kt`) or its loading and error
+state (Compose: `BaseViewModel.kt`, `ViewModelExtensions.kt`,
+`ScreenStatus.kt`, `HasScreenStatus.kt`).
+
+Kotlin classes recompiled after adding a private function to the shared
+file (Kotlin build report, one run each): only classes from that file, no
+screen, in every version.
+
+| | Views | Compose |
 |---|---|---|
-| [001](findings/001-hilt-rejects-final-oncreate.md) | A | Hilt refuses a `final onCreate` in a base Activity. A keeps `onCreate` open. |
-| [002](findings/002-by-delegation-cannot-use-the-activity.md) | C | `by` interface delegation cannot pass the Activity to its delegate. C uses properties and lifecycle observers instead. |
-| [003](findings/003-by-delegation-works-in-viewmodels.md) | C (Compose) | `by` delegation works in ViewModels, where the delegate needs nothing from its owner. |
-| [004](findings/004-mixin-state-must-be-public.md) | D (Compose) | Interface members can't be `protected`, `internal` or abstract `private`, so mixin state is public. |
-| [005](findings/005-compose-mixins-need-screen-objects.md) | D (Compose) | Composables are functions, so mixins reach the UI only if each screen becomes an object. It compiles; it is uncommon. |
+| A: base class | 5 (`CoreActivity` and its lambdas) | 5 (`BaseViewModel.kt`) |
+| B: extensions | 1 (`ScreenSetupKt`) | 2 (`ViewModelExtensionsKt`) |
+| C: composition | 3 (`ViewBindingDelegates.kt`) | 5 (`ScreenStatus.kt`) |
+| D: mixins | 2 (`EdgeToEdgeScreen.kt`) | 4 (`HasScreenStatus.kt`) |
+
+The ranges overlap in most rows. A change that alters the shared code's
+public signatures (not measured here) would recompile its callers too.
+
+## M7. Runtime
+
+Same release setup in every app: R8 on, resource shrinking, default
+optimize rules, debug signing. Raw: `findings/m7-apk.tsv`.
+
+| | APK size (bytes) | Download size (bytes) | Dex method references |
+|---|---|---|---|
+| Views A: base class | 1,683,320 | 982,933 | 10,482 |
+| Views B: extensions | 1,682,212 | 982,067 | 10,451 |
+| Views C: composition | 1,689,124 | 986,634 | 10,561 |
+| Views D: mixins | 1,682,760 | 982,587 | 10,461 |
+| Compose A: base class | 1,478,894 | 1,274,883 | 15,722 |
+| Compose B: extensions | 1,478,890 | 1,274,891 | 15,715 |
+| Compose C: composition | 1,478,898 | 1,275,267 | 15,722 |
+| Compose D: mixins | 1,478,898 | 1,274,641 | 15,716 |
+
+Within each track the largest and smallest APK differ by 6,912 bytes
+(0.4%, Views) and 8 bytes (Compose). R8 moves most app classes into renamed
+packages, so per-package counts are not reported.
+
+Compose stability (Compose compiler reports, release):
+
+| | App classes | Unstable | Composables | Restartable but not skippable |
+|---|---|---|---|---|
+| A: base class | 10 | 4 | 7 | 0 |
+| B: extensions | 9 | 6 | 8 | 0 |
+| C: composition | 9 | 5 | 9 | 0 |
+| D: mixins | 12 | 5 | 8 | 0 |
+
+- Every version: `BenchApp`, `MainActivity` and the ViewModels (or A's
+  `BaseViewModel`) are unstable; no composable is restartable but not
+  skippable (strong skipping, on by default since Kotlin 2.0.20).
+- A and B: `CardDetailsState` is unstable because of `card: Card?`, a class
+  from `:core`, a module the Compose compiler does not see. C and D keep the
+  card in its own flow, and their `Status` class is stable.
+
+Startup, cold, time to initial display (TTID) in ms. Macrobenchmark 1.4.1,
+`StartupMode.COLD`, `CompilationMode.None`, benchmark build (release + R8,
+profileable), 15 iterations per app per round, Android emulator on the
+machine above. Median (min to max):
+
+| | Round 0: just booted | Round 1 | Round 2 |
+|---|---|---|---|
+| Views A: base class | 6,215 (4,547 to 9,002) | 4,112 (3,723 to 4,618) | 3,907 (3,565 to 6,302) |
+| Views B: extensions | 4,929 (3,713 to 7,513) | 4,153 (2,913 to 4,830) | 3,910 (3,052 to 4,697) |
+| Views C: composition | 5,003 (4,273 to 6,557) | 3,837 (3,088 to 4,227) | 3,912 (3,701 to 4,812) |
+| Views D: mixins | 4,104 (3,523 to 5,432) | 3,809 (3,363 to 4,927) | 3,974 (3,261 to 4,741) |
+| Compose A: base class | 3,814 (3,426 to 4,562) | 3,825 (3,542 to 4,374) | 3,786 (3,407 to 4,737) |
+| Compose B: extensions | 3,838 (3,082 to 5,182) | 3,860 (3,511 to 4,701) | 3,712 (3,384 to 4,440) |
+| Compose C: composition | 3,812 (3,501 to 4,303) | 3,767 (3,153 to 4,706) | 3,886 (3,408 to 4,610) |
+| Compose D: mixins | 3,961 (3,644 to 5,755) | 3,752 (3,129 to 4,252) | 3,775 (3,443 to 4,314) |
+
+- Round 0 started right after the emulator booted. Rounds 1 and 2 ran after
+  `cmd package bg-dexopt-job` finished. All three are kept (SPEC changelog,
+  2026-12-12). Raw data: `findings/m7-startup/`.
+- Compose C, round 1: 15 iterations ran, 14 have a TTID value in the JSON.
+- In rounds 1 and 2, the medians within a track are 3,809 to 4,153 ms
+  (Views) and 3,712 to 3,886 ms (Compose). The order of the four approaches
+  changes between rounds 1 and 2 in both tracks.
+- Views apps launch `SplashActivity`; Compose apps launch `MainActivity`.
+  TTID is for the launched activity, so the two tracks are not compared
+  with each other here.
+- This is an emulator, not a phone. The numbers show spread on this setup;
+  they are not device startup times.
 
 ## Reviews
 
@@ -303,5 +497,5 @@ Each Compose version had the same kind of review. Changes applied:
 
 ## Not measured yet
 
-the rest of M4, M5
-testability, M6 build cost, M7 runtime.
+- Startup on a physical device (M7 ran on the emulator only).
+- Compose in Views (M4) lives on branch `m4/compose-in-views`, not on main.

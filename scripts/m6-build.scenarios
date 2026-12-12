@@ -12,14 +12,14 @@ views_a_clean {
 }
 views_a_screen {
   tasks = [":views:a-base-class:assembleDebug"]
-  apply-abi-compatible-change-to = "views/a-base-class/src/main/kotlin/io/github/kotplat/reusebench/views/a/screens/CardDetailsActivity.kt"
+  apply-non-abi-change-to = "views/a-base-class/src/main/kotlin/io/github/kotplat/reusebench/views/a/screens/CardDetailsActivity.kt"
   gradle-args = ["--max-workers=2"]
   warm-ups = 3
   iterations = 10
 }
 views_a_shared {
   tasks = [":views:a-base-class:assembleDebug"]
-  apply-abi-compatible-change-to = "views/a-base-class/src/main/kotlin/io/github/kotplat/reusebench/views/a/reuse/CoreActivity.kt"
+  apply-non-abi-change-to = "views/a-base-class/src/main/kotlin/io/github/kotplat/reusebench/views/a/reuse/CoreActivity.kt"
   gradle-args = ["--max-workers=2"]
   warm-ups = 3
   iterations = 10
@@ -34,14 +34,14 @@ views_b_clean {
 }
 views_b_screen {
   tasks = [":views:b-extensions:assembleDebug"]
-  apply-abi-compatible-change-to = "views/b-extensions/src/main/kotlin/io/github/kotplat/reusebench/views/b/screens/CardDetailsActivity.kt"
+  apply-non-abi-change-to = "views/b-extensions/src/main/kotlin/io/github/kotplat/reusebench/views/b/screens/CardDetailsActivity.kt"
   gradle-args = ["--max-workers=2"]
   warm-ups = 3
   iterations = 10
 }
 views_b_shared {
   tasks = [":views:b-extensions:assembleDebug"]
-  apply-abi-compatible-change-to = "views/b-extensions/src/main/kotlin/io/github/kotplat/reusebench/views/b/reuse/ScreenSetup.kt"
+  apply-non-abi-change-to = "views/b-extensions/src/main/kotlin/io/github/kotplat/reusebench/views/b/reuse/ScreenSetup.kt"
   gradle-args = ["--max-workers=2"]
   warm-ups = 3
   iterations = 10
@@ -56,14 +56,14 @@ views_c_clean {
 }
 views_c_screen {
   tasks = [":views:c-composition:assembleDebug"]
-  apply-abi-compatible-change-to = "views/c-composition/src/main/kotlin/io/github/kotplat/reusebench/views/c/screens/CardDetailsActivity.kt"
+  apply-non-abi-change-to = "views/c-composition/src/main/kotlin/io/github/kotplat/reusebench/views/c/screens/CardDetailsActivity.kt"
   gradle-args = ["--max-workers=2"]
   warm-ups = 3
   iterations = 10
 }
 views_c_shared {
   tasks = [":views:c-composition:assembleDebug"]
-  apply-abi-compatible-change-to = "views/c-composition/src/main/kotlin/io/github/kotplat/reusebench/views/c/reuse/ViewBindingDelegates.kt"
+  apply-non-abi-change-to = "views/c-composition/src/main/kotlin/io/github/kotplat/reusebench/views/c/reuse/ViewBindingDelegates.kt"
   gradle-args = ["--max-workers=2"]
   warm-ups = 3
   iterations = 10
@@ -78,14 +78,14 @@ views_d_clean {
 }
 views_d_screen {
   tasks = [":views:d-mixins:assembleDebug"]
-  apply-abi-compatible-change-to = "views/d-mixins/src/main/kotlin/io/github/kotplat/reusebench/views/d/screens/CardDetailsActivity.kt"
+  apply-non-abi-change-to = "views/d-mixins/src/main/kotlin/io/github/kotplat/reusebench/views/d/screens/CardDetailsActivity.kt"
   gradle-args = ["--max-workers=2"]
   warm-ups = 3
   iterations = 10
 }
 views_d_shared {
   tasks = [":views:d-mixins:assembleDebug"]
-  apply-abi-compatible-change-to = "views/d-mixins/src/main/kotlin/io/github/kotplat/reusebench/views/d/reuse/EdgeToEdgeScreen.kt"
+  apply-non-abi-change-to = "views/d-mixins/src/main/kotlin/io/github/kotplat/reusebench/views/d/reuse/EdgeToEdgeScreen.kt"
   gradle-args = ["--max-workers=2"]
   warm-ups = 3
   iterations = 10
@@ -100,14 +100,14 @@ compose_a_clean {
 }
 compose_a_screen {
   tasks = [":compose:a-templates:assembleDebug"]
-  apply-abi-compatible-change-to = "compose/a-templates/src/main/kotlin/io/github/kotplat/reusebench/compose/a/screens/CardDetailsScreen.kt"
+  apply-non-abi-change-to = "compose/a-templates/src/main/kotlin/io/github/kotplat/reusebench/compose/a/screens/CardDetailsScreen.kt"
   gradle-args = ["--max-workers=2"]
   warm-ups = 3
   iterations = 10
 }
 compose_a_shared {
   tasks = [":compose:a-templates:assembleDebug"]
-  apply-abi-compatible-change-to = "compose/a-templates/src/main/kotlin/io/github/kotplat/reusebench/compose/a/reuse/BaseViewModel.kt"
+  apply-non-abi-change-to = "compose/a-templates/src/main/kotlin/io/github/kotplat/reusebench/compose/a/reuse/BaseViewModel.kt"
   gradle-args = ["--max-workers=2"]
   warm-ups = 3
   iterations = 10
@@ -122,14 +122,14 @@ compose_b_clean {
 }
 compose_b_screen {
   tasks = [":compose:b-extensions:assembleDebug"]
-  apply-abi-compatible-change-to = "compose/b-extensions/src/main/kotlin/io/github/kotplat/reusebench/compose/b/screens/CardDetailsScreen.kt"
+  apply-non-abi-change-to = "compose/b-extensions/src/main/kotlin/io/github/kotplat/reusebench/compose/b/screens/CardDetailsScreen.kt"
   gradle-args = ["--max-workers=2"]
   warm-ups = 3
   iterations = 10
 }
 compose_b_shared {
   tasks = [":compose:b-extensions:assembleDebug"]
-  apply-abi-compatible-change-to = "compose/b-extensions/src/main/kotlin/io/github/kotplat/reusebench/compose/b/reuse/ViewModelExtensions.kt"
+  apply-non-abi-change-to = "compose/b-extensions/src/main/kotlin/io/github/kotplat/reusebench/compose/b/reuse/ViewModelExtensions.kt"
   gradle-args = ["--max-workers=2"]
   warm-ups = 3
   iterations = 10
@@ -144,14 +144,14 @@ compose_c_clean {
 }
 compose_c_screen {
   tasks = [":compose:c-composition:assembleDebug"]
-  apply-abi-compatible-change-to = "compose/c-composition/src/main/kotlin/io/github/kotplat/reusebench/compose/c/screens/CardDetailsScreen.kt"
+  apply-non-abi-change-to = "compose/c-composition/src/main/kotlin/io/github/kotplat/reusebench/compose/c/screens/CardDetailsScreen.kt"
   gradle-args = ["--max-workers=2"]
   warm-ups = 3
   iterations = 10
 }
 compose_c_shared {
   tasks = [":compose:c-composition:assembleDebug"]
-  apply-abi-compatible-change-to = "compose/c-composition/src/main/kotlin/io/github/kotplat/reusebench/compose/c/reuse/ScreenStatus.kt"
+  apply-non-abi-change-to = "compose/c-composition/src/main/kotlin/io/github/kotplat/reusebench/compose/c/reuse/ScreenStatus.kt"
   gradle-args = ["--max-workers=2"]
   warm-ups = 3
   iterations = 10
@@ -166,14 +166,14 @@ compose_d_clean {
 }
 compose_d_screen {
   tasks = [":compose:d-mixins:assembleDebug"]
-  apply-abi-compatible-change-to = "compose/d-mixins/src/main/kotlin/io/github/kotplat/reusebench/compose/d/screens/CardDetailsScreen.kt"
+  apply-non-abi-change-to = "compose/d-mixins/src/main/kotlin/io/github/kotplat/reusebench/compose/d/screens/CardDetailsScreen.kt"
   gradle-args = ["--max-workers=2"]
   warm-ups = 3
   iterations = 10
 }
 compose_d_shared {
   tasks = [":compose:d-mixins:assembleDebug"]
-  apply-abi-compatible-change-to = "compose/d-mixins/src/main/kotlin/io/github/kotplat/reusebench/compose/d/reuse/HasScreenStatus.kt"
+  apply-non-abi-change-to = "compose/d-mixins/src/main/kotlin/io/github/kotplat/reusebench/compose/d/reuse/HasScreenStatus.kt"
   gradle-args = ["--max-workers=2"]
   warm-ups = 3
   iterations = 10

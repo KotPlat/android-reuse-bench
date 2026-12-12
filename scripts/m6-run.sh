@@ -3,10 +3,10 @@
 # Takes about 2 to 3 hours. Results: build/m6/ (profiler) and build/m6/kotlin-reports/.
 set -e
 cd "$(dirname "$0")/.."
-adb emu kill 2>/dev/null || true
+${ADB:-$HOME/Library/Android/sdk/platform-tools/adb} emu kill 2>/dev/null || true
 ./gradlew --stop
 mkdir -p build/m6
-gradle-profiler --benchmark --project-dir . --scenario-file scripts/m6-build.scenarios --output-dir build/m6/profiler
+gradle-profiler --benchmark --project-dir . --gradle-user-home "$HOME/.gradle" --scenario-file scripts/m6-build.scenarios --output-dir build/m6/profiler
 
 # Recompiled Kotlin classes after a change to the shared file (one run each).
 typeset -A shared

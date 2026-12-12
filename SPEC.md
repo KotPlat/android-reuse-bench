@@ -346,3 +346,6 @@ report (`kotlin.build.report.output=file`) of one extra run.
   instead of a physical device (none available); results say so.
 - 2026-12-11: M5 amended before any M5 test ran: added Compose T4, the
   "no shared code" rule, and per-class timing from the JUnit reports.
+- 2026-12-12: M7 startup. The first full run started right after the
+  emulator booted and is kept as round 0. Two more rounds run after
+  `cmd package bg-dexopt-job` finishes; all three are reported.
